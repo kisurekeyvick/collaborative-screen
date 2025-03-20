@@ -1,0 +1,17 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.border-container {
+    position: relative;
+
+    .dv-border-svg-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    &__content {
+        padding: vh(12) vw(12);
+    }
+}

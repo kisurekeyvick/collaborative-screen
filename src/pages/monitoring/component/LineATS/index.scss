@@ -1,0 +1,49 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+
+.ats-status {
+    
+    padding-left: 8px;
+    background-color: rgb(63, 66, 73, 0.5);
+    border-radius: 50px;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .adapter-page__icon {
+      cursor: pointer;
+      font-size: vh(30);
+      margin-right: vw(8);
+      display: inline-block;
+    }
+
+    .ant-tag {
+      border-radius: 4px;
+    }
+
+    .ant-radio-group {
+      color: #fff;
+      .ant-radio-wrapper {
+        color: #fff !important;
+
+        span.ant-radio + * {
+          padding-right: 0 !important;
+        }
+
+        .radio-name {
+          font-size: 12px;
+        }
+      }
+
+      .ant-radio-checked {
+        .ant-radio-inner {
+          border-color: $LinelayoutBlueLabelColor;
+
+          &::after {
+            background-color: $LinelayoutBlueLabelColor;
+          }
+        }
+      }
+    }
+  }

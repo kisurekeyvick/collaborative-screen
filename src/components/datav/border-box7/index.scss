@@ -1,0 +1,37 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.border-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  
+    .dv-border-svg-container {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 100%;
+      height: 100%;
+  
+      & > polyline {
+        fill: none;
+        stroke-linecap: round;
+      }
+    }
+  
+    .dv-bb7-line-width-2 {
+      stroke-width: 2;
+    }
+  
+    .dv-bb7-line-width-5 {
+      stroke-width: 5;
+    }
+  
+    &__content {
+        // padding: vh(15) vw(12) vh(12);
+        // height: calc(100% - vh(27));
+        height: 100%;
+    }
+}
+  

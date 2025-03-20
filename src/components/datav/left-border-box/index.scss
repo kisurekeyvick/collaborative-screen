@@ -1,0 +1,25 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.leftBorder-container {
+    position: relative;
+    height: 100%;
+
+    .dv-border-svg-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    &.reverse {
+        .dv-border-svg-container {
+            transform: rotateY(180deg);
+        }
+    }
+
+    &__content {
+        padding: vh(15) vw(12) vh(12);
+        height: calc(100% - vh(27));
+    }
+}

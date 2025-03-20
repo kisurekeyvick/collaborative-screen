@@ -1,0 +1,73 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.InfoPublicNotice {
+    display: grid;
+    grid-template-rows: vh(30) 1fr;
+    grid-gap: vh(6);
+    height: 100%;
+    overflow-y: auto;
+
+    .mixinTitle {
+        @include blockTitle(vw(3), vw(10));
+        cursor: pointer;
+        background: url('../../../../assets/img/monitoring/lineChartContentRight/infoTitleBg.png');
+        background-size: 100% 100%;
+
+        .mixinTitleBar {
+            margin-left: vw(10);
+            height: vh(18);
+        }
+    }
+
+    .noticeList {
+        overflow: hidden;
+
+        .noticeItem {
+            display: grid;
+            grid-template-columns: vw(50) 1fr vw(75);
+            font-size: vh(14);
+            padding: vh(5) vh(10);
+            grid-gap: vw(6);
+            color: $Block_Table_Head_Txt_Color;
+            cursor: pointer;
+
+            &:hover {
+                background-color: $Block_Content_Hover_Color;
+            }
+
+            .noticeItemTag {
+                border: 1px solid $Block_Border_Color;
+                border-radius: 0 0 8px 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: vh(2) 0;
+                color: $Block_Title_LeftBar_Color;
+                @include linearGradientBg;
+            }
+
+            .noticeItemTxt {
+                display: inline-block;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                align-items: center;
+            }
+
+            .noticeItemTime {
+                text-align: right;
+            }
+        }
+
+        .noticeItemBottom {
+            background: url('../../../../assets/img/monitoring/lineChartContentRight/infoTitleBottom.png');
+            background-size: 100% 100%;
+            height: vh(20);
+            width: 100%;
+            margin-top: vh(-15);
+        }
+    }
+}
+

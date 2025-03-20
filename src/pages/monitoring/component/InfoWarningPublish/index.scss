@@ -1,0 +1,106 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.InfoWarningPublish {
+    height: 100%;
+    overflow-y: hidden;
+
+    .mixinTitle {
+        @include blockTitle;
+    }
+
+    .warning {
+        display: grid;
+        grid-template-rows: 2fr 1fr;
+        grid-gap: vh(18);
+        font-size: vh(14);
+        height: 100%;
+    }
+
+    .warningTop {
+        background: url('../../../../assets/img/monitoring/lineChartContentRight/weatherBg.png');
+        background-size: 100% 100%;
+        display: grid;
+        grid-template-columns: vw(90) 1fr;
+        color: $Block_Table_Head_Txt_Color;
+        padding: vh(12) vw(12);
+        
+
+        .warningTopLeft {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+
+            img {
+                width: vw(32);
+            }
+
+            p {
+                font-size: vh(12);
+                margin-top: vh(3);
+            }
+        }
+
+        .warningTopRight {
+            display: flex;
+            align-items: center;
+
+            img {
+                width: vw(45);
+            }
+
+            p {
+                font-size: vh(12);
+            }
+        }
+    }
+
+    .warningBottom {
+        display: grid;
+        grid-template-columns: vw(35) 1fr;
+        grid-gap: vw(12);
+        padding: vh(10);
+        align-items: center;
+        @include inlinearGradientBox;
+        margin-top: -5px;
+        cursor: pointer;
+
+        .warningIcon {
+            background-color: $warnColor;
+            border-radius: 50%;
+            width: vw(35);
+            height: vw(35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+
+            img {
+                width: vw(40);
+            }
+
+            :global {
+                .icon-warning {
+                    margin-top: vh(-3);
+                    font-size: vh(20);
+                }
+            }
+        }
+
+        .warningContent {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            color: $Block_Table_Head_Txt_Color;
+
+            span:last-child {
+                display: block;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                margin-top: vh(2);
+            }
+        }
+    }
+}

@@ -1,0 +1,86 @@
+@import '@/assets/style/theme.scss';
+
+body {
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+
+html,body,div,span,p,img,ul,li {
+  padding: 0;
+  margin: 0;
+}
+
+.container {
+  background-color: transparent;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: $Global_ScrollBar_Width;
+  height: 6px;
+  background: transparent;
+  border-radius: 10px;
+}
+
+/* 滚动条两端按钮 */
+::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+}
+
+/* 外层轨道 */
+::-webkit-scrollbar-track {
+  border-radius: 10px;
+}
+
+/* 内层轨道，它会覆盖外层轨道的样式 */
+::-webkit-scrollbar-track-piece {
+  width: 5px;
+  margin: 0 -2px 0;
+}
+
+/* 滑块 */
+::-webkit-scrollbar-thumb {
+  background-color: $Global_ScrollBar_BackgroundColor;
+  min-height: 60px;
+  min-width: 60px;
+  border-radius: 10px;
+}
+
+// 全部input相关的
+.ant-input,.ant-select-selector,.ant-picker {
+  border-radius: 2px !important;
+}
+
+:global {
+  #root {
+    height: 100vh;
+    background-color: rgb(4,16,37);
+  }
+
+  .ant-modal-confirm-btns,
+  .ant-modal-confirm-confirm {
+    .ant-btn-default {
+      border-color: #d9d9d9;
+
+      &:hover {
+        color: #636363;
+        border-color: #636363;
+      }
+    }
+  
+    .ant-btn-primary {
+      background-color: #565656;
+
+      &:hover {
+        background-color: #636363;
+      }
+    }
+
+    .ant-btn-default,
+    .ant-btn-primary {
+      border-radius: 2px;
+    }
+  }
+}

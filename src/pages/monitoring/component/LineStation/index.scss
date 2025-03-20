@@ -1,0 +1,24 @@
+.station-list__modal {
+    // .ant-modal-content,
+    // .ant-modal-header,
+    // .ant-table-thead > tr > th,
+    // table > * {
+    //     background-color: rgba(255,255,255, 0.2) !important;
+    //     background: rgba(255,255,255, 0.2) !important;
+    // }
+
+    // .ant-modal-title {
+    //     color: #fff;
+    // }
+    .ant-table-body {
+        overflow-y: auto !important;
+    }
+
+    .ant-modal-header {
+        padding: 12px;
+    }
+ 
+    .ant-modal-body {
+        padding: 12px;
+    }
+}

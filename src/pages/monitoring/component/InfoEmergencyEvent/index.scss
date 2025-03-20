@@ -1,0 +1,92 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+$tableBodyHeight: calc(vh(244) - vh(40));
+
+.InfoEmergencyEvent {
+    display: grid;
+    grid-template-rows: vh(35) 1fr;
+    height: 100%;
+    grid-gap: vh(12);
+    overflow: hidden;
+    background: url('../../../../assets/img/monitoring/InfoDriverInfo/bgTitle.png');
+    background-size: 100% 100%;
+
+    .mixinTitle {
+        @include blockTitle;
+        cursor: pointer;
+    }
+
+    .emergencyList {
+        overflow: hidden;
+        height: 90%;
+        padding: 0 vh(10) vh(10);
+
+        .emergencyItem {
+            display: grid;
+            grid-template-columns: vh(40) 1fr;
+            grid-gap: vh(12);
+            cursor: pointer;
+            padding: vh(9) vh(10);
+            border: 1px solid $Block_Content_Border_Color;
+            margin-bottom: vh(10);
+            @include inlinearGradientBox;
+            background: $Block_Content_Hover_Color;
+
+            // &:hover {
+            //     background-color: $Block_Content_Hover_Color;
+            // }
+
+            .emergencyItemIconBox {
+                display: flex;
+                align-items: center;
+                flex: 1;
+                justify-content: center;
+            }
+
+            .warningIcon {
+                background: linear-gradient(to bottom, $warnColor, rgba(247, 7, 7, 0.2));
+                width: vw(25);
+                height: vw(25);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #fff;
+                transform: rotate(45deg);
+    
+                :global {
+                    .icon-what {
+                        margin-bottom: vh(3.5);
+                        margin-left: vh(-2.5);
+                        font-size: vh(25);
+                        transform: rotate(-45deg);
+                    }
+                }
+            }
+
+            .emergencyItemContent {
+                color: $Block_Table_Head_Txt_Color;
+                font-size: vh(14);
+
+                .emergencyItemTime {
+                    margin-bottom: vh(6);
+                    font-size: vh(18);
+                }
+
+                .emergencyItemTxt {
+                    @include webKitLineClampTwo;
+                }
+            }
+        }
+    }
+}
+
+.empty {
+    :global {
+        .ant-empty-description {
+            color: $Block_Table_Head_Txt_Color;
+            font-size: vh(16);
+        }
+    }
+}

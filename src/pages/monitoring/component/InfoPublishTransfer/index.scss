@@ -1,0 +1,53 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.InfoPublishTransfer {
+    display: grid;
+    grid-template-rows: vh(30) 1fr;
+    grid-gap: vh(6);
+    height: 100%;
+    overflow-y: auto;
+
+    .mixinTitle {
+        @include blockTitle(vw(3), vw(10));
+        cursor: pointer;
+        background: url('../../../../assets/img/monitoring/lineChartContentRight/infoTitleBg.png');
+        background-size: 100% 100%;
+
+        .mixinTitleBar {
+            margin-left: vw(10);
+            height: vh(18);
+        }
+    }
+
+    .transferList {
+        overflow: hidden;
+    }
+
+    .transferItem {
+        font-size: vh(14);
+        padding: vh(4) vh(10) vh(10);
+        color: $Block_Table_Head_Txt_Color;
+        cursor: pointer;
+        @include inlinearGradientLine;
+        @include transparentGradientBg;
+
+        // &:hover {
+        //     background-color: $Block_Content_Hover_Color;
+        // }
+
+        .transferItemTime {
+            margin-bottom: vh(2);
+            font-size: vh(18);
+        }
+
+        .transferItemContent {
+            .transferItemContentWeight {
+                color: $Block_Content_Weight_Green_Color;
+            }
+
+            @include webKitLineClampTwo;
+        }
+    }
+}

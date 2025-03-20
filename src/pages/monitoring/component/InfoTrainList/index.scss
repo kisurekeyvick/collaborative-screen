@@ -1,0 +1,147 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.container {
+    padding: vh(8);
+    background: url('../../../../assets/img/monitoring/InfoTrainList/lineListBg.png');
+    background-size: 100% 100%;
+    height: calc(100% - vh(16));
+    position: relative;
+
+    .top {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .multiplTop {
+        grid-gap: vw(4);
+    }
+
+    .title {
+        color: $Block_Table_Head_Txt_Color;
+        font-size: vh(16);
+        text-align: center;
+        align-items: center;
+        padding: vh(4) vh(10);
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .titleUnSelect {
+        background: url('../../../../assets/img/monitoring/InfoTrainList/lineListTabUnSelect.png');
+        background-size: 100% 100%;
+    }
+
+    .titleSelect {
+        background: url('../../../../assets/img/monitoring/InfoTrainList/lineListTabSelect.png');
+        background-size: 100% 100%;
+    }
+
+    .scrollList {
+        overflow-y: auto;
+        height: calc(100% - vh(60));
+        margin: vh(10) 0;
+    }
+
+    .trainList {
+        padding: 0 vh(2) vh(50);
+
+        .listItem {
+            color: $Block_Content_Weight_Green_Color;
+            font-size: vh(24);
+            margin-bottom: vh(6);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+
+            .innerListItem {
+                width: vw(40);
+                height: vh(45);
+                margin: 0 auto;
+            }
+
+            .innerListItemTrainNum {
+                font-size: vh(14);
+                color: #EFFBFE;
+                width: vw(50);
+                padding-left: vw(6);
+            }
+        }
+
+        .trainItem {
+            font-size: vh(14);
+            cursor: pointer;
+            width: vw(96);
+            padding: vh(4) 0;
+            margin-bottom: vh(4);
+
+            .innerTrainItemPlatformName {
+                display: block;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                color: $Block_Table_Head_Txt_Color;
+
+                &:hover {
+                    color: $Block_Content_Weight_Green_Color !important;
+                }
+            }
+        }
+    }
+
+    .selectListItem,
+    .selectStationItem {
+        span, p {
+            color: $Block_Content_Weight_Green_Color !important;
+        }
+    }
+
+    .selectTrainItem {
+        background: url('../../../../assets/img/monitoring/InfoTrainList/trainSelect.png');
+        background-size: 100% 100%;
+    }
+
+    .unSelectTrainItem {
+        background: url('../../../../assets/img/monitoring/InfoTrainList/trainUnselect.png');
+        background-size: 100% 100%;
+    }
+
+    .toggleExpand {
+        position: absolute;
+        top: 44.5%;
+        right: -14px;
+        transform: translate(-44%, 0%);
+        width: 10px;
+        height: 70px;
+        cursor: pointer;
+        z-index: 100;
+    }
+
+    .showExpand {
+        background: url('../../../../assets/img/monitoring/InfoTrainList/lineListExpand.png');
+        background-size: 100% 100%;
+    }
+
+    .showShrink {
+        background: url('../../../../assets/img/monitoring/InfoTrainList/lineListShrink.png');
+        background-size: 100% 100%;
+    }
+}
+
+.tooltipTitle {
+    text-align: left;
+
+    & > p {
+        margin-bottom: 6px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        .tooltipTitleLabel {
+            display: inline-block;
+        }
+    }
+}

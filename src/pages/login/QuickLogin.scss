@@ -1,0 +1,26 @@
+@import '@/assets/style/common.scss';
+
+.quickloginBox {
+    width: 100%;
+    height: 100vh;
+    background-color: #030409;
+    color: #fff;
+    overflow-x: hidden;
+    background: url(../../assets/img/monitoring/bg.jpg);
+    background-size: 100% 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &-tip {
+        margin-top: 24px;
+        font-size: 30;
+        font-weight: 700;
+        color: aliceblue;
+    }
+}

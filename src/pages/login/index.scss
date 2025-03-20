@@ -1,0 +1,110 @@
+@import '@/assets/style/common.scss';
+
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: $baseBgColor;
+  height: 100%;
+
+  user-select:none;
+  -webkit-user-select: none;  
+  -moz-user-select:none;  
+  -o-user-select:none;  
+  -ms-user-select:none;
+  
+  &__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 64px;
+
+    img {
+        height: 30px;
+        width: 30px;
+    }
+
+    span {
+        color: #fff;
+        font-weight: bold;
+        font-size: 26px;
+        margin-left: 10px;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+  }
+
+  .ant-input-prefix span.anticon,
+  .ant-input-suffix span.anticon,
+  .ant-form-item-label > label {
+    color: #ccc;
+    font-size: 14px;
+  }
+
+  .ant-form-item-label > label {
+    line-height: 36px;
+  }
+
+  .ant-input,
+  .ant-input-affix-wrapper {
+    background-color: $baseBgColor !important;
+    color: #ccc;
+    font-size: 14px;
+    border: none !important;
+    box-shadow:none !important;
+  }
+
+  .ant-input,
+  .ant-input-affix-wrapper {
+    padding: 0 6px;
+  }
+
+  .ant-form-item:not(:last-child) {
+    .ant-form-item-control {
+      border-bottom: 0.5px solid #999;
+    }
+  }
+
+  .ant-form-item-required {
+    &::before {
+      display: none !important;
+    }
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-text-fill-color: #ccc !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  &-form {
+    width: 300px;
+
+    &_button {
+      width: 110px;
+      display: block;
+      margin: 0 auto;
+      margin-top: 40px;
+      color: #000;
+      border-radius: 20px;
+    }
+
+    &_capatcha {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      width: 80px;
+      cursor: pointer;
+    }
+  }
+}
+
+.login-page-form {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50% , -50%);
+}
+  

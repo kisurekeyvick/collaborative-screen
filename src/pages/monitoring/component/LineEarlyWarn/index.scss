@@ -1,0 +1,43 @@
+.statonEarlywarn-modal {
+    .ant-modal-content {
+        background-color: transparent;
+        border: none;
+    }
+
+    .ant-modal-header {
+        background-color: transparent;
+        border: none;
+    }
+
+    .ant-modal-footer {
+        border-top: none;
+    }
+
+    .statonEarlywarn-content {
+        padding: 24px;
+        background-color: rgba(74, 40, 233, 0.6);
+        backdrop-filter: blur(10px) saturate(180%);
+        border-radius: 10px;
+    }
+    
+    .statonEarlywarn-title {
+        font-weight: 600;
+        color: #fdfa3d;
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+
+    .statonEarlywarn-pushContent {
+        p {
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+    }
+
+    .statonEarlywarn-noContent {
+        &_text {
+            color: #fff;
+        }
+    }
+}

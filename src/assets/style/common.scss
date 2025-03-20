@@ -1,0 +1,158 @@
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+@mixin scale {
+    transform: scale(0.8);
+}
+
+@mixin commonTitle {
+    &__subTitle {
+        font-size: vh(14);
+        margin-bottom: 0;
+        color: $fontColor;
+        @include scale;
+    }
+
+    &__title {
+        font-size: vh(20);
+        margin-bottom: 0;
+        color: $fontColor;
+    }
+}
+
+@mixin miniCommonTitle {
+    &__subTitle {
+        font-size: vh(16);
+        margin-bottom: 0;
+        color: $fontColor;
+        @include scale;
+        margin-top: vh(-2);
+    }
+
+    &__title {
+        font-size: vh(20);
+        margin-bottom: 0;
+        color: $fontColor;
+        margin-top: vh(-6);
+    }
+}
+
+@mixin commonPadding {
+    padding: vh(9) vw(18);
+}
+
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        -webkit-transform: translate3d(0,100%,0);
+        transform: translate3d(0,100%,0)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: none;
+        transform: none
+    }
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes fadeInLeft {
+    0% {
+        opacity: 0;
+        -webkit-transform: translate3d(-100%,0,0);
+        transform: translate3d(-100%,0,0)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: none;
+        transform: none
+    }
+}
+
+@keyframes fadeInRight {
+    0% {
+        opacity: 0;
+        -webkit-transform: translate3d(100%,0,0);
+        transform: translate3d(100%,0,0)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: none;
+        transform: none
+    }
+}
+
+@mixin blockTitle($barWidth: vw(4), $barRight: vw(30)) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    .mixinTitleBar {
+        width: $barWidth;
+        background-color: $Block_Title_LeftBar_Color;
+        height: 100%;
+        border-radius: 1px;
+    }
+
+    .mixinTitleIcon {
+        font-size: vh(22);
+        color: $Block_Title_LeftBar_Color;
+    }
+
+    .mixinTitleContent {
+        margin-left: $barRight;
+        font-size: vh(14);
+        color: $Block_Title_TXT_Color;
+    }
+
+    @media screen and (max-width: 1500px) {
+        .mixinTitleContent {
+            font-size: vh(12);
+        }
+    }
+}
+
+@mixin webKitLineClampTwo {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+}
+
+@mixin inlinearGradientLine {
+    border: 1px solid;
+    border-image: linear-gradient(to right, transparent 0%, rgb(11,57,95) 50%,transparent 100%) 1;
+    border-image-repeat: stretch;
+}
+
+@mixin inlinearGradientBox {
+    border: 1px solid;
+    border-image: linear-gradient(to bottom, rgb(12,54,93) 0%, rgb(14,78,124) 100%) 1;
+    border-image-repeat: stretch;
+    background: linear-gradient(to bottom, rgb(7,33,62), rgb(9,45,78));
+}
+
+@mixin linearGradientBg {
+    background: linear-gradient(to bottom,rgb(16,68,146), rgb(10,44,92));
+}
+
+@mixin transparentGradientBg {
+    background: linear-gradient(to right, transparent 0%, rgb(7,35,65) 40%, rgb(8,32,61) 60%, transparent 100%);
+}
+
+@mixin trainTitleGradientBg {
+    background: linear-gradient(to bottom,rgb(14,80,112), rgb(18,115,148));
+}

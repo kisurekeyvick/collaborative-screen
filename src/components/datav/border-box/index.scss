@@ -1,0 +1,19 @@
+@import '@/assets/style/common.scss';
+@import '@/assets/style/math.scss';
+@import '@/assets/style/theme.scss';
+
+.border-container {
+    position: relative;
+    height: 100%;
+
+    .dv-border-svg-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    &__content {
+        // padding: vh(15) vw(12) vh(12);
+        // height: calc(100% - vh(27));
+    }
+}

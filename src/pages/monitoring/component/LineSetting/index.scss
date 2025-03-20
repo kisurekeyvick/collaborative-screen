@@ -1,0 +1,16 @@
+.setting-form {
+    .form-item {
+        &_assistDebug {
+            margin-left: 90px;
+        }
+    }
+
+    .foot-form__item {
+        text-align: right;
+        margin-bottom: 0;
+
+        button {
+            margin-left: 8px;
+        }
+    }
+}

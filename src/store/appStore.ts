@@ -1,0 +1,116 @@
+import { makeAutoObservable, runInAction } from 'mobx';
+import { storageEnum } from '@/service/enum/storageEnum';
+import { Storage } from '@/utils/storage';
+import { getInitLineThemeStyle, IFormValue, getInitFormValue } from '@/pages/monitoring/component/LineSetting/config';
+import { decryptRSA, encryptRSA } from '@/utils/dataVJsencryptUtil';
+import { Env } from '@/api/env';
+
+export interface ILineTheme {
+    themeType:string
+    monitorBgStyle: any
+    monitorTopSideColor: any
+    monitorTopCenterColor: any
+    monitorRightSwitch: {
+        select: any
+        unSelect: any
+    }
+    dataVLineColor: {
+        BorderBox13: any,
+        LineDecoration11: any
+    }
+    [key: string]: any
+}
+
+export interface IReloginEvent {
+    time: Number
+    action: string
+    [key: string]: any
+}
+
+export interface IResizeChange {
+    time: number
+    [key: string]: any
+}
+
+export type ICollaborativeChart = 'LINE' | 'STATION' | 'THREED'
+
+export const appStore = makeAutoObservable<{
+    token: string
+    setToken: (token: string, needDecrypt?: boolean) => void
+    lineCode: string
+    updateAppLineCode: (lineCode: string) => void
+    troubleTrainColor: string
+    setTroubleTrainColor: (color: string) => void
+    /** 路线图主题 */
+    lineTheme: ILineTheme
+    setLineTheme: (lineTheme: ILineTheme) => void
+    /** 重新登陆事件 */
+    reLoginEvent: IReloginEvent | null
+    launchReLogin: (action: string) => void
+    clearReLoginEvent: () => void,
+    /** 退出登录 */
+    appLogOut: () => void,
+    /** 页面发生改变 */
+    resizeChange: IResizeChange
+    updateResizeChange: () => void,
+}>({
+    token: Storage.get(storageEnum.TOKEN) || '',
+    setToken(token: string, needDecrypt: boolean = false) {
+        if (needDecrypt && token) {
+            /**
+             * @desc 设置needDecrypt为true，支持token解码
+             */
+            const decryptToken = decryptRSA(decodeURIComponent(token)) as string;
+            this.token = decryptToken;
+            Storage.set(storageEnum.TOKEN, decryptToken);
+        } else {
+            this.token = token;
+            Storage.set(storageEnum.TOKEN, token);
+        }
+    },
+    /** 路线 */
+    lineCode: Storage.get(storageEnum.CURRENTLINECODE) || Env.defaultLineCode,
+    /** 更新lineCode至全局配置 */
+    updateAppLineCode(lineCode: string) {
+        this.lineCode = lineCode;
+        Storage.set(storageEnum.CURRENTLINECODE, lineCode);
+    },
+    /** 问题列车颜色 */
+    troubleTrainColor: '',
+    setTroubleTrainColor(color: string) {
+        this.troubleTrainColor = color;
+    },
+    /** 路线主题 */
+    lineTheme: getInitLineThemeStyle(),
+    setLineTheme(lineTheme) {
+        this.lineTheme = lineTheme;
+    },
+    /** 重新登陆事件 */
+    reLoginEvent: null,
+    launchReLogin(action: string) {
+        this.reLoginEvent = {
+            time: Date.now(),
+            action
+        };
+    },
+    clearReLoginEvent() {
+        this.reLoginEvent = null;
+    },
+    /** 退出登录 */
+    appLogOut() {
+        Storage.remove(storageEnum.USERINFO);
+        Storage.remove(storageEnum.TOKEN);
+        Storage.remove(storageEnum.PERMISSIONLINELIST);
+    },
+    /** 页面发生改变 */
+    resizeChange: {
+        time: 0
+    },
+    updateResizeChange() {
+        this.resizeChange = {
+            time: Date.now()
+        };
+    }
+});
+
+export default appStore;
