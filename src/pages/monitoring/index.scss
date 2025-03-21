@@ -15,158 +15,235 @@ $centerRightWdith: vw(300);
 $bottomHeight: vh(274);
 
 @mixin hideBlock {
-    width: 0 !important;
-    height: 0 !important;
-    flex-basis: 0 !important;
-    padding: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  flex-basis: 0 !important;
+  padding: 0 !important;
 }
 
 .Monitoring {
-    padding: vh(20) vw(30) vh(32);
-    height: $centerHeight;
-    background-color: rgb(4,16,37);
-    background-image: url('../../assets/img/monitoring/bg.png');
-    background-size: 100% 100%;
-    min-width: 1250px;
-    overflow-y: hidden;
-    overflow-x: auto;
+  padding: vh(20) vw(30) vh(32);
+  height: $centerHeight;
+  background-color: rgb(4, 16, 37);
+  background-image: url('../../assets/img/monitoring/bg.png');
+  background-size: 100% 100%;
+  min-width: 1250px;
+  overflow-y: hidden;
+  overflow-x: auto;
+}
+//
+.float_wrap {
+  .ant-float-btn-primary .ant-float-btn-body {
+    background-color: #fff !important;
+  }
+}
+.ant-float-btn .ant-float-btn-body .ant-float-btn-content .ant-float-btn-icon {
+  width: 50px !important;
+}
+.ant-float-btn-primary .ant-float-btn-body {
+  background-color: #fff !important;
+  width: 50px;
+  height: 50px;
+}
+.ant-float-btn .ant-float-btn-body .ant-float-btn-content {
+  padding: 0;
+  border-radius: 50%;
+}
+.ant-float-btn .ant-float-btn-body .ant-float-btn-content .ant-float-btn-icon {
+  line-height: 1px;
+}
+
+.ant-float-btn-primary {
+  background-color: #fff !important;
+  width: 50px;
+  height: 50px;
+}
+.title_wrap {
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  img {
+    // border-radius: 50px;
+  }
+}
+.modal_wrap {
+  .ant-modal-header {
+    background: #1c2d4424;
+  }
+  .ant-modal-title {
+    color: #fff;
+    background: #1c2d4402;
+  }
+  .ant-modal-close:hover,
+  .ant-modal-close,
+  .ant-input {
+    color: #fff;
+  }
+  .ant-bubble-content {
+    background: #a8a8a8b1;
+    color: #fff;
+    border-radius: 15px;
+  }
+  .bubble_wrap {
+    height: 60vh;
+    .ant-bubble-list {
+      height: 50vh;
+    }
+  }
+  .sender_footer {
+    .ant-sender {
+      border-radius: 50px;
+    }
+    .ant-sender-content {
+      border-radius: 50px;
+    }
+    .ant-sender:focus-within {
+      border-color: #5b82b8b4;
+    }
+    .ant-btn-variant-solid {
+      background: #5b82b8b4;
+    }
+  }
+}
+.ant-float-btn {
+  background-image: image('@/assets/img/common/image.png');
 }
 
 .lineChart {
-    height: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: $topHeight calc($centerHeight - $topHeight - $bottomHeight) $bottomHeight;
+
+  .lineChartHead {
     display: grid;
-    grid-template-rows:$topHeight calc($centerHeight - $topHeight - $bottomHeight) $bottomHeight;
+    grid-template-columns: vw(400) 1fr vw(400);
+    grid-gap: vw(12);
+    align-items: flex-start;
 
-    .lineChartHead {
-        display: grid;
-        grid-template-columns: vw(400) 1fr vw(400);
-        grid-gap: vw(12);
-        align-items: flex-start;
+    .lineChartHeadLeft {
+      display: inline-flex;
+      align-items: center;
 
-        .lineChartHeadLeft {
-            display: inline-flex;
-            align-items: center;
+      img {
+        height: vh(45);
+        margin-right: vw(12);
+        cursor: pointer;
+      }
 
-            img {
-                height: vh(45);
-                margin-right: vw(12);
-                cursor: pointer;
-            }
-
-            .lineSelectImg {
-                height: vh(35);
-            }
-        }
-
-        .lineChartHeadCenter {
-            color: #fff;
-            font-size: vw(28);
-            text-align: center;
-            align-items: center;
-            display: inline-flex;
-            justify-content: center;
-        }
-
-        .lineChartHeadRight {
-            color: $Block_Table_Head_Txt_Color;
-            font-size: vw(14);
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding-right: 12px;
-            height: 100%;
-            margin-top: vh(-6);
-
-            .lineChartHeadRightTime {
-                margin-right: vw(10);
-            }
-
-            .lineChartHeadRightIconInfo {
-                background-color: rgb(123,134,149, 0.5);
-                border-radius: vh(4);
-                padding: vh(0) vh(4);
-                font-size: vw(20);
-                margin: 0 vw(4);
-                display: inline-block;
-                cursor: pointer;
-            }
-
-            .lineChartHeadRightIconExit {
-                font-size: vw(20);
-                cursor: pointer;
-            }
-        }
+      .lineSelectImg {
+        height: vh(35);
+      }
     }
 
-    .lineChartContent {
-        display: flex;
-        overflow: hidden;
-
-        .lineChartContentLeft {
-            flex-basis: $centerLeftWidth; 
-        }
-
-        .expandLineChartContentLeft {
-            flex-basis: $expandCenterLeftWidth;
-        }
-
-        .lineChartContentCenter {
-            flex: 1;
-        }
-
-        .lineChartContentRight {
-            flex-basis: $centerRightWdith;
-            display: grid;
-            height: 100%;
-            grid-template-rows: vh(32) 1fr 1fr 1fr;
-            grid-gap: vh(16);
-            padding: 0 vh(12);
-            background: url('../../assets/img/monitoring/lineChartContentRight/bg.png');
-            background-size: 100% 100%;
-
-            .mixinTitle {
-                @include blockTitle(vw(4), vw(18));
-            }
-        }
+    .lineChartHeadCenter {
+      color: #fff;
+      font-size: vw(28);
+      text-align: center;
+      align-items: center;
+      display: inline-flex;
+      justify-content: center;
     }
 
-    .lineChartBottom {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        grid-gap: vw(16);
-        overflow: hidden;
-        margin-top: vh(24);
+    .lineChartHeadRight {
+      color: $Block_Table_Head_Txt_Color;
+      font-size: vw(14);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      height: 100%;
+      margin-top: vh(-6);
+
+      .lineChartHeadRightTime {
+        margin-right: vw(10);
+      }
+
+      .lineChartHeadRightIconInfo {
+        background-color: rgb(123, 134, 149, 0.5);
+        border-radius: vh(4);
+        padding: vh(0) vh(4);
+        font-size: vw(20);
+        margin: 0 vw(4);
+        display: inline-block;
+        cursor: pointer;
+      }
+
+      .lineChartHeadRightIconExit {
+        font-size: vw(20);
+        cursor: pointer;
+      }
+    }
+  }
+
+  .lineChartContent {
+    display: flex;
+    overflow: hidden;
+
+    .lineChartContentLeft {
+      flex-basis: $centerLeftWidth;
     }
 
-    .transition {
-        transition: all ease-in-out 0.4s;
+    .expandLineChartContentLeft {
+      flex-basis: $expandCenterLeftWidth;
     }
 
-    .showLeft {
-        animation: fadeInLeft ease-in-out 0.4s;
+    .lineChartContentCenter {
+      flex: 1;
     }
 
-    .hideLeft {
-       @include hideBlock;
-    }
+    .lineChartContentRight {
+      flex-basis: $centerRightWdith;
+      display: grid;
+      height: 100%;
+      grid-template-rows: vh(32) 1fr 1fr 1fr;
+      grid-gap: vh(16);
+      padding: 0 vh(12);
+      background: url('../../assets/img/monitoring/lineChartContentRight/bg.png');
+      background-size: 100% 100%;
 
-    .showRight {
-        animation: fadeInRight ease-in-out 0.4s;
+      .mixinTitle {
+        @include blockTitle(vw(4), vw(18));
+      }
     }
+  }
 
-    .hideRight {
-        @include hideBlock;
-    }
+  .lineChartBottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-gap: vw(16);
+    overflow: hidden;
+    margin-top: vh(24);
+  }
 
-    .showBottom {
-        animation: fadeInUp ease-in-out 0.4s;
-    }
+  .transition {
+    transition: all ease-in-out 0.4s;
+  }
 
-    .hideBottom {
-        @include hideBlock;
-    }
+  .showLeft {
+    animation: fadeInLeft ease-in-out 0.4s;
+  }
+
+  .hideLeft {
+    @include hideBlock;
+  }
+
+  .showRight {
+    animation: fadeInRight ease-in-out 0.4s;
+  }
+
+  .hideRight {
+    @include hideBlock;
+  }
+
+  .showBottom {
+    animation: fadeInUp ease-in-out 0.4s;
+  }
+
+  .hideBottom {
+    @include hideBlock;
+  }
 }
 
 .lineChartNoBtoom {
-    grid-template-rows:$topHeight calc($centerHeight - vh(60));
+  grid-template-rows: $topHeight calc($centerHeight - vh(60));
 }

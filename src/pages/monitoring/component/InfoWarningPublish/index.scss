@@ -103,4 +103,25 @@
             }
         }
     }
+
+    .noDatawarningBottom {
+        display: grid;
+        grid-template-columns: 1fr;
+        height: vh(70);
+
+        .empty {
+            height: vh(70);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            :global {
+                .ant-empty-description {
+                    color: $Block_Table_Head_Txt_Color;
+                    font-size: vh(16);
+                }
+            }
+        }
+        
+    }
 }
