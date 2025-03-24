@@ -57,6 +57,7 @@ import './index.scss'
 import styles from './index.scss'
 import classNames from 'classnames'
 import userImage from '@/assets/img/common/image.png'
+import ai from '@/assets/img/common/ai.png'
 import AIChatModal from './component/AIChatModal'
 const { confirm } = Modal
 
@@ -324,25 +325,24 @@ const Monitoring: React.FC<Props> = (props) => {
 
     const time = 1000 * 3
     const earlyWarnTime = 1000 * 10
-
-    // intervalRef.current.loadAtsStatus = setInterval(() => {
-    //   loadAtsStatus()
-    // }, time)
-    // intervalRef.current.loadyardDriverStatus = setInterval(() => {
-    //   loadyardDriverStatus()
-    // }, time)
-    // intervalRef.current.loadWaitingDriverStatus = setInterval(() => {
-    //   loadWaitingDriverStatus()
-    // }, time)
-    // intervalRef.current.loadVehicleStatus = setInterval(() => {
-    //   loadVehicleStatus()
-    // }, time)
-    // intervalRef.current.loadStationStatus = setInterval(() => {
-    //   loadStationStatus()
-    // }, time)
-    // intervalRef.current.loadEarlyWarning = setInterval(() => {
-    //   loadEarlyWarning()
-    // }, earlyWarnTime)
+    intervalRef.current.loadAtsStatus = setInterval(() => {
+      loadAtsStatus()
+    }, time)
+    intervalRef.current.loadyardDriverStatus = setInterval(() => {
+      loadyardDriverStatus()
+    }, time)
+    intervalRef.current.loadWaitingDriverStatus = setInterval(() => {
+      loadWaitingDriverStatus()
+    }, time)
+    intervalRef.current.loadVehicleStatus = setInterval(() => {
+      loadVehicleStatus()
+    }, time)
+    intervalRef.current.loadStationStatus = setInterval(() => {
+      loadStationStatus()
+    }, time)
+    intervalRef.current.loadEarlyWarning = setInterval(() => {
+      loadEarlyWarning()
+    }, earlyWarnTime)
   }
 
   /**
@@ -531,7 +531,8 @@ const Monitoring: React.FC<Props> = (props) => {
       <FloatButton
         className="float_wrap"
         onClick={handleOpenDialog}
-        icon={<img src={userImage} alt="avatar" width={'50px'} height={'50px'} />}
+        // description="AI"
+        icon={<img src={ai} alt="avatar" width={'30px'} height={'28px'} />}
         type="primary"
         style={{ insetInlineEnd: 24 }}
       />

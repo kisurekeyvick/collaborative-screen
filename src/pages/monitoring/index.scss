@@ -32,6 +32,18 @@ $bottomHeight: vh(274);
   overflow-x: auto;
 }
 //
+.record_wrap {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  width: fit-content;
+  .btnSty {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .float_wrap {
   .ant-float-btn-primary .ant-float-btn-body {
     background-color: #fff !important;
@@ -67,6 +79,7 @@ $bottomHeight: vh(274);
   }
 }
 .modal_wrap {
+  width: 70% !important;
   .ant-modal-header {
     background: #1c2d4424;
   }
@@ -87,10 +100,17 @@ $bottomHeight: vh(274);
   .bubble_wrap {
     height: 60vh;
     .ant-bubble-list {
-      height: 50vh;
+      height: 55vh;
     }
   }
   .sender_footer {
+    .btn_wrap {
+      display: flex;
+      align-items: center;
+    }
+    .ant-btn-color-primary.ant-btn-variant-text:disabled {
+      color: #f4f9ff;
+    }
     .ant-sender {
       border-radius: 50px;
     }

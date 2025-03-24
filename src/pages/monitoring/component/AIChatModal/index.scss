@@ -1,0 +1,95 @@
+.audio-icon {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+}
+
+.bar {
+  width: 3px;
+  background-color: #007bff;
+  animation-duration: 0.8s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  border-radius: 2px;
+}
+
+.bar1 {
+  height: 6px;
+  animation-name: bar1-animation;
+  animation-delay: 0s;
+}
+
+.bar2 {
+  height: 9px;
+  animation-name: bar2-animation;
+  animation-delay: 0.16s;
+}
+
+.bar3 {
+  height: 12px;
+  animation-name: bar3-animation;
+  animation-delay: 0.32s;
+}
+
+.bar4 {
+  height: 9px;
+  animation-name: bar4-animation;
+  animation-delay: 0.48s;
+}
+
+.bar5 {
+  height: 6px;
+  animation-name: bar5-animation;
+  animation-delay: 0.64s;
+}
+
+@keyframes bar1-animation {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+@keyframes bar2-animation {
+  0%,
+  100% {
+    height: 9px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+
+@keyframes bar3-animation {
+  0%,
+  100% {
+    height: 12px;
+  }
+  50% {
+    height: 18px;
+  }
+}
+
+@keyframes bar4-animation {
+  0%,
+  100% {
+    height: 9px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+
+@keyframes bar4-animation {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 12px;
+  }
+}
