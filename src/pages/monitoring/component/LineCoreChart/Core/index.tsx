@@ -135,15 +135,7 @@ const Core: FC<IProps> = (props: IProps) => {
       /** 点击司机列表、列车列表、站点列表，切换视图 */
       locationChart(payload);
     } else if (action === lineActionEnum.LINECODECHANGE) {
-      /** 路线发生改变 */
-      // debugger
-      // if (svgGroupRef.current) {
-      //   debugger
-      //   svgGroupRef.current!.updateLineCode(payload.lineCode);
-      //   setTimeout(() => {
-      //     // lineStore.refreshLineChart();
-      //   });
-      // }
+    
     } else if (action === lineActionEnum.REFRESHLINECHART) {
       /** 重新渲染路线图 */
       refreshChart(payload);

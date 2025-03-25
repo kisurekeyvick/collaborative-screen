@@ -73,7 +73,7 @@ export enum EventEmitEnum {
 
 export class D3DrawLine {
   /** 列车参数配置 */
-  static readonly TRAIN_OFFSET_DISTANCE = 38;
+  static readonly TRAIN_OFFSET_DISTANCE = 50;
   static readonly TRAIN_SCALE_RATIO = 1.5; // 列车整体缩放倍数
 
   svgRoot: d3.Selection<any, unknown, HTMLElement, any>;
@@ -196,6 +196,27 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
       break;
   }
 }
+
+/**
+ * 根据方向判断是否可以push，如果不行则返回前一个点作为补救坐标
+ * @returns 返回 [x, y] 需要push的坐标对，或者 null 表示跳过
+ */
+private getValidatedPushPoint(points: string[], newX: number, newY: number, direction: number, context: string = ''): [number, number] | null {
+  if (points.length >= 2) {
+    const prevX = Number(points[points.length - 2]);
+    const prevY = Number(points[points.length - 1]);
+    if (direction === 0 && newX < prevX) {
+      console.error(`数据严重错误，可能引发【非常严重】后果，任何人看到这条报错时，请务必引起重视，❌[${context}] 上行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
+      return [prevX, prevY]; // 返回前一个坐标做补救
+    } else if (direction !== 0 && newX > prevX) {
+      console.error(`数据严重错误，可能引发【非常严重】后果，任何人看到这条报错时，请务必引起重视❌[${context}] 下行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
+      return [prevX, prevY]; // 返回前一个坐标做补救
+    }
+  }
+  return [newX, newY]; // 合法坐标
+}
+
+
 
   /**
    * @function
@@ -1459,6 +1480,10 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
       const svgTrainCircleGroup =  SVG('#' + trainId + '_circle');
       const svgTrainInfoGroup =  SVG('#' + trainId + '_info');
 
+      /** 防错！如果找不到列车就不继续了 */
+      if(!svgTrainGroup){
+          return;
+      }
       /** 获得站内坐标 */
       const InStationXY = this.trainInStationXY(train);
 
@@ -1597,21 +1622,26 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
                     //如果endPlatformX- D3DrawLine.TRAIN_OFFSET_DISTANCE 后比points中最后的一个点的x坐标还小 那么减半处理
                     if (points.length >= 2) {
                       let deltaX = endPlatformX - Number(points[points.length - 2]);
-                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX / 2;
-                      points.push(
-                        (endPlatformX - deltaX).toString(),
-                        endPlatformY.toString(),
-                      );
+                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
+                     
+                        const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX - deltaX), endPlatformY, direction, `edgeId=${edgeIds[0]}`);
+                        if (validatedPoint) {
+                          points.push(validatedPoint[0], validatedPoint[1]);
+                        }
+                   
                     }
                   } else {
                     /**停在站外等待,下行+ 38 */
                     if (points.length >= 2) {
                       let deltaX = Number(points[points.length - 2]) - endPlatformX;
-                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX / 2;
-                      points.push(
-                        (endPlatformX + deltaX).toString(),
-                        endPlatformY.toString(),
-                      );
+                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
+                    
+        
+                      const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX + deltaX), endPlatformY, direction, `edgeId=${edgeIds[0]}`);
+                      if (validatedPoint) {
+                        points.push(validatedPoint[0], validatedPoint[1]);
+                      }
+                      
                     }
                   }
                 } else {
@@ -1623,10 +1653,18 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
 
                     if (direction === 0) {
                       /**上行取尾 */
-                      points.push(x2, y2);
+              
+                      const validatedPoint = this.getValidatedPushPoint(points, x2, y2, direction, `edgeId=${edgeIds[0]}`);
+                      if (validatedPoint) {
+                        points.push(validatedPoint[0], validatedPoint[1]);
+                      }
+                      
                     } else {
                       /**下行取头 */
-                      points.push(x1, y1);
+                      const validatedPoint = this.getValidatedPushPoint(points, x1, y1, direction, `edgeId=${edgeIds[0]}`);
+                      if (validatedPoint) {
+                        points.push(validatedPoint[0], validatedPoint[1]);
+                      }
                     }
                   } catch (error) {
                     console.error(
@@ -1788,6 +1826,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
     this.drawStationEarlyWarn();
   };
 
+  
   /**
    * @function
    * @desc 绘制车站喇叭icon
