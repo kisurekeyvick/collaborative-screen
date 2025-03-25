@@ -1473,6 +1473,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
         /** 列车颜色处理 */
         this.setTrainColor(trainId, trainViewType, trainConfig_stopColor);
 
+        if(svgTrainGroup){
         switch (trainViewType) {
           case 0:
             svgTrainGroup.center(InStationXY.x, InStationXY.y);
@@ -1492,6 +1493,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
           default:
             break;
         }
+      }
 
         /** 结束动画 */
         svgTrainGroup.timeline().finish();
@@ -1677,6 +1679,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
             }
           } else {
             /**车到起点 */
+            if(svgTrainGroup){
             switch(trainViewType){
               case 0:
                  /** circle中心并非train中心，不能让circle走丢了 2024-06-17 fix*/
@@ -1689,7 +1692,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
                 break;
               default:
                 break;
-            }
+            }}
 
             /**生成路径 */
             let pathstr = '';
@@ -1728,7 +1731,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
                     angle = (angle>0)?a:-a;
                   }
                 }
-
+                if(svgTrainGroup){
                 switch(trainViewType){
                   case 0:
                     svgTrainInfoGroup.center(point.x, point.y);
@@ -1743,7 +1746,7 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
                     break;
                   default:
                     break;
-                }
+                }}
                           
               });
 
