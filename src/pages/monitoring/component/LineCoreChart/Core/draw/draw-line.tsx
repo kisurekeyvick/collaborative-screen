@@ -72,6 +72,10 @@ export enum EventEmitEnum {
 }
 
 export class D3DrawLine {
+  /** 列车参数配置 */
+  static readonly TRAIN_OFFSET_DISTANCE = 38;
+  static readonly TRAIN_SCALE_RATIO = 1.5; // 列车整体缩放倍数
+
   svgRoot: d3.Selection<any, unknown, HTMLElement, any>;
 
   /** 渲染的内容 start */
@@ -165,6 +169,33 @@ export class D3DrawLine {
     this.listenTotalSvgClick();
   }
 
+  /**
+   * @function
+   * @desc 设置列车颜色的方法【yao】
+   */
+/**
+ * 设置列车主色调（适用于 trainViewType 0 和 1）
+ */
+setTrainColor(trainId: string, trainViewType: number, color: string) {
+  switch (trainViewType) {
+    case 0: {
+      const halfUpper = SVG('#' + trainId + '_halfCircleUpper');
+      if (halfUpper) {
+        halfUpper.fill(color);
+      }
+      break;
+    }
+    case 1: {
+      const path3 = SVG('#' + trainId + '_path3');
+      if (path3) {
+        path3.fill(color).stroke({ color, width: 0 });
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
 
   /**
    * @function
@@ -1439,13 +1470,11 @@ export class D3DrawLine {
 
         /** 在站台中了 */
    
+        /** 列车颜色处理 */
+        this.setTrainColor(trainId, trainViewType, trainConfig_stopColor);
+
         switch (trainViewType) {
           case 0:
-            /**
-             * TODO: 司机分层管理颜色
-             */
-            SVG('#' + trainId + '_halfCircleLower').fill(trainConfig_stopColor);
-
             svgTrainGroup.center(InStationXY.x, InStationXY.y);
            
             /** 严防魂飞魄散 2024-06-17 fix*/
@@ -1454,19 +1483,10 @@ export class D3DrawLine {
             break;
           case 1:
 
-            // SVG('#' + trainId + '_path1').fill(trainConfig_stopColor);
-            // SVG('#' + trainId + '_path2').fill(trainConfig_stopColor);
-
-            SVG('#' + trainId + '_path3').fill(trainConfig_stopColor).stroke({ color: trainConfig_stopColor, width: 0 });
-            // TODELETE 暂时注释(需求层面，不需要列车帽子)
-            // SVG('#' + trainId + '_rect1').fill(trainConfig_stopColor);
-            // SVG('#' + trainId + '_rect2').fill(trainConfig_stopColor);
-            // SVG('#' + trainId + '_rect3').fill(trainConfig_stopColor);
-
             svgTrainGroup.rotate((direction === 0 ? 180 : 0), InStationXY.x, InStationXY.y + (direction === 0 ? 1 : -1)*((svgTrainGroup.bbox().height/2)+3));
             svgTrainGroup.center(InStationXY.x, InStationXY.y + (direction === 0 ? 1 : -1)*((svgTrainGroup.bbox().height/2)+3));
             // 列车放大 列车缩放 应用缩放 (放大 50%)
-            svgTrainGroup.scale(1.5);
+            svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO);
 
             break;
           default:
@@ -1493,31 +1513,11 @@ export class D3DrawLine {
         }
 
         /** 列车颜色处理 */
-      switch(trainViewType){
-        case 0:
-          if (timeAlready > timeEstimateTime + trainTimeout * 1000) {
-            SVG('#' + trainId + '_halfCircleUpper').fill(trainConfig_delayColor!);
-          } else {
-            SVG('#' + trainId + '_halfCircleUpper').fill(trainConfig_normalColor!);
-          }
-          break;
-        case 1:
-
         if (timeAlready > timeEstimateTime + trainTimeout * 1000) {
-          SVG('#' + trainId + '_path3').fill(trainConfig_delayColor!).stroke({ color: trainConfig_delayColor, width: 0 });
+          this.setTrainColor(trainId, trainViewType, trainConfig_delayColor!);
         } else {
-          SVG('#' + trainId + '_path3').fill(trainConfig_normalColor!).stroke({ color: trainConfig_normalColor, width: 0 });
+          this.setTrainColor(trainId, trainViewType, trainConfig_normalColor!);
         }
-
-          // SVG('#' + trainId + '_path1').fill(trainConfig_delayColor!);
-          // TODELETE 暂时注释(需求层面，不需要列车帽子)
-          // SVG('#' + trainId + '_rect1').fill(trainConfig_delayColor!);
-          // SVG('#' + trainId + '_rect2').fill(trainConfig_delayColor!);
-          // SVG('#' + trainId + '_rect3').fill(trainConfig_delayColor!);
-          break;
-        default:
-          break;
-      }
       
         /**log中记录区间移动的路径 */
         const startPlatformInfo = this.circleList.find(
@@ -1551,10 +1551,21 @@ export class D3DrawLine {
           for (let eListIdx = 0; eListIdx < routeEdgeList.length; eListIdx++) {
             const edgeIds = routeEdgeList[eListIdx].split(';');
             let points = new Array();
+            /** 这里是起点位置 */
             if (eListIdx === 0) {
               /**添加起点站台 */
 
-              points.push(startPlatformX.toString(), startPlatformY.toString());
+              var startX = startPlatformX;
+               /** 此处进行偏移 */
+               if (direction === 0) {
+                /**上行+ TRAIN_OFFSET_DISTANCE */
+                startX = startPlatformX + D3DrawLine.TRAIN_OFFSET_DISTANCE;
+              } else {
+                /**下行- TRAIN_OFFSET_DISTANCE */
+                startX = startPlatformX - D3DrawLine.TRAIN_OFFSET_DISTANCE;
+              }
+
+              points.push(startX.toString(), startPlatformY.toString());
             } else {
               /**添加线段起点 */
               const route = this.routeList.find((item) => item.edgeId === edgeIds[0]);
@@ -1580,21 +1591,21 @@ export class D3DrawLine {
                   /**单个路径|多个路径情况 */
 
                   if (direction === 0) {
-                    /**停在站外等待,上行-25 */
-                    //如果endPlatformX-25后比points中最后的一个点的x坐标还小 那么减半处理
+                    /**停在站外等待,上行- D3DrawLine.TRAIN_OFFSET_DISTANCE */
+                    //如果endPlatformX- D3DrawLine.TRAIN_OFFSET_DISTANCE 后比points中最后的一个点的x坐标还小 那么减半处理
                     if (points.length >= 2) {
                       let deltaX = endPlatformX - Number(points[points.length - 2]);
-                      deltaX = deltaX > 25 ? 25 : deltaX / 2;
+                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX / 2;
                       points.push(
                         (endPlatformX - deltaX).toString(),
                         endPlatformY.toString(),
                       );
                     }
                   } else {
-                    /**停在站外等待,下行+25 */
+                    /**停在站外等待,下行+ 38 */
                     if (points.length >= 2) {
                       let deltaX = Number(points[points.length - 2]) - endPlatformX;
-                      deltaX = deltaX > 25 ? 25 : deltaX / 2;
+                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX / 2;
                       points.push(
                         (endPlatformX + deltaX).toString(),
                         endPlatformY.toString(),
@@ -1674,7 +1685,7 @@ export class D3DrawLine {
               case 1:
                 svgTrainGroup.center(startPlatformX, startPlatformY + (direction === 0 ? 1 : -1)*((svgTrainGroup.bbox().height/2)+3));
                 // 列车放大 列车缩放 应用缩放 (放大 50%)
-                svgTrainGroup.scale(1.5);
+                svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO);
                 break;
               default:
                 break;
@@ -1726,8 +1737,9 @@ export class D3DrawLine {
                     break;
                   case 1:
                     svgTrainGroup.center(point.x, point.y + (direction === 0 ? 1 : -1)*((svgTrainGroup.bbox().height/2)+3));
-                    // 列车放大 列车缩放
-                    svgTrainGroup.transform({ rotate: 180 + angle , scale: 1.5});
+                    svgTrainGroup.transform({ rotate: 180 + angle });
+                    // 列车放大 列车缩放 应用缩放 (放大 50%)
+                    svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO);
                     break;
                   default:
                     break;
