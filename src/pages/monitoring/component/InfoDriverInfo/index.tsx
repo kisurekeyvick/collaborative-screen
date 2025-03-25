@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import ScrollBoard from '@/components/datav/scroll-board';
 import lineStore from '@/store/lineStore';
 import type { ITaskEarlyWarn } from '@/store/lineStore';
 import dayjs from 'dayjs';
@@ -47,7 +48,9 @@ const InfoDriverInfo: React.FC<Props> = (props) => {
                             <div>触发时间</div>
                         </div>
                         <div className={classNames(styles.tableBody)}>
-                            <div className={styles.scrollTableBody}>
+                            <ScrollBoard
+                                id="ScrollBoard_DriverInfoList" start={0} stepTime={1000 * 3} stepCount={warningList.length}
+                            >
                                 {
                                     warningList.map((warning, index) => {
                                         return (
@@ -68,7 +71,7 @@ const InfoDriverInfo: React.FC<Props> = (props) => {
                                         )
                                     })
                                 }
-                            </div>
+                            </ScrollBoard>
                         </div>
                     </div>
                 </div>

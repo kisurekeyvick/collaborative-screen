@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import lineStore from '@/store/lineStore'
+import lineStore from '@/store/lineStore';
 import type { IPublicNotice } from '@/store/lineStore'
-import dayjs from 'dayjs'
+import dayjs from 'dayjs';
+import { Empty } from 'antd';
 import ScrollBoard from '@/components/datav/scroll-board'
 import { Storage } from '@/utils/storage'
 import { observer } from 'mobx-react-lite'
@@ -68,22 +69,31 @@ const InfoPublicNotice: React.FC<Props> = (props) => {
         <div className={styles.mixinTitleContent}>公告与通知</div>
       </div>
       <div className={styles.noticeList}>
-        <ScrollBoard id="ScrollBoard_Notice" start={0} stepTime={1000 * 2} stepCount={noticeList.length}>
-          {noticeList.map((notice, index) => {
-            return (
-              <>
-                <div className={styles.noticeItem} key={index}>
-                  <span className={styles.noticeItemTag}>{noticeTypeEnum[notice.noticeType] || '公告'}</span>
-                  <span className={styles.noticeItemTxt}>{notice.noticeContent}</span>
-                  <span className={styles.noticeItemTime}>{dayjs(notice.updateTime).format('M月D日')}</span>
-                </div>
-                <div className={styles.noticeItemBottom} />
-              </>
-            )
-          })}
-        </ScrollBoard>
-      </div>
+        {
+          noticeList.length > 0 && (
+            <ScrollBoard id="ScrollBoard_NoticeList" start={0} stepTime={1000 * 3} stepCount={noticeList.length}>
+              {noticeList.map((notice, index) => {
+                return (
+                  <>
+                    <div className={styles.noticeItem} key={index}>
+                      <span className={styles.noticeItemTag}>{noticeTypeEnum[notice.noticeType] || '公告'}</span>
+                      <span className={styles.noticeItemTxt}>{notice.noticeContent}</span>
+                      <span className={styles.noticeItemTime}>{dayjs(notice.updateTime).format('M月D日')}</span>
+                    </div>
+                    <div className={styles.noticeItemBottom} />
+                  </>
+                )
+              })}
+            </ScrollBoard>
+          )
+        }
 
+        {
+            noticeList.length === 0 && (
+                <Empty className={styles.empty} description="暂无数据" />
+            )
+        }
+      </div>
       {/* {
                 editModalProps.show && (
                     <EditModal 

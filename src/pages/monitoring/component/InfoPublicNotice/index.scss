@@ -71,3 +71,12 @@
     }
 }
 
+.empty {
+    :global {
+        .ant-empty-description {
+            color: $Block_Table_Head_Txt_Color;
+            font-size: vh(16);
+        }
+    }
+}
+

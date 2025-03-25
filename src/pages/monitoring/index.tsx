@@ -375,6 +375,10 @@ const Monitoring: React.FC<Props> = (props) => {
 
     /** 加载定时数据 */
     loadIntervalData()
+
+    setTimeout(() => {
+      appStore.updateResizeChange();
+    }, 1000 * 5);
   }
 
   /**
