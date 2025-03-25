@@ -197,24 +197,51 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
   }
 }
 
+
+
 /**
- * 根据方向判断是否可以push，如果不行则返回前一个点作为补救坐标
- * @returns 返回 [x, y] 需要push的坐标对，或者 null 表示跳过
+ * 获取合法的 [x, y] 坐标，如果方向不符则回退，如果离终点太近则自动偏移
  */
-private getValidatedPushPoint(points: string[], newX: number, newY: number, direction: number, context: string = ''): [number, number] | null {
+private getValidatedPushPoint(
+  points: string[],
+  newX: number,
+  newY: number,
+  direction: number,
+  context: string = '',
+  endPlatformX?: number
+): [number, number] | null {
+  const offset = D3DrawLine.TRAIN_OFFSET_DISTANCE;
+
+  // 修正距离终点太近的情况
+  if (typeof endPlatformX === 'number') {
+    const distance = Math.abs(newX - endPlatformX);
+    if (distance < offset) {
+      const correctedX = direction === 0
+        ? endPlatformX - offset
+        : endPlatformX + offset;
+      console.warn(
+        `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已纠正为 ${correctedX}`
+      );
+      newX = correctedX;
+    }
+  }
+
+  // 检查方向是否正确
   if (points.length >= 2) {
     const prevX = Number(points[points.length - 2]);
     const prevY = Number(points[points.length - 1]);
     if (direction === 0 && newX < prevX) {
       console.error(`数据严重错误，可能引发【非常严重】后果，任何人看到这条报错时，请务必引起重视，❌[${context}] 上行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
-      return [prevX, prevY]; // 返回前一个坐标做补救
+      return null; // 回退补救
     } else if (direction !== 0 && newX > prevX) {
       console.error(`数据严重错误，可能引发【非常严重】后果，任何人看到这条报错时，请务必引起重视❌[${context}] 下行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
-      return [prevX, prevY]; // 返回前一个坐标做补救
+      return null;
     }
   }
-  return [newX, newY]; // 合法坐标
+
+  return [newX, newY];
 }
+
 
 
 
@@ -1621,10 +1648,10 @@ private getValidatedPushPoint(points: string[], newX: number, newY: number, dire
                     /**停在站外等待,上行- D3DrawLine.TRAIN_OFFSET_DISTANCE */
                     //如果endPlatformX- D3DrawLine.TRAIN_OFFSET_DISTANCE 后比points中最后的一个点的x坐标还小 那么减半处理
                     if (points.length >= 2) {
-                      let deltaX = endPlatformX - Number(points[points.length - 2]);
-                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
+                      // let deltaX = endPlatformX - Number(points[points.length - 2]);
+                      // deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
                      
-                        const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX - deltaX), endPlatformY, direction, `edgeId=${edgeIds[0]}`);
+                        const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX - D3DrawLine.TRAIN_OFFSET_DISTANCE), endPlatformY, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                         if (validatedPoint) {
                           points.push(validatedPoint[0], validatedPoint[1]);
                         }
@@ -1633,11 +1660,11 @@ private getValidatedPushPoint(points: string[], newX: number, newY: number, dire
                   } else {
                     /**停在站外等待,下行+ 38 */
                     if (points.length >= 2) {
-                      let deltaX = Number(points[points.length - 2]) - endPlatformX;
-                      deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
+                      // let deltaX = Number(points[points.length - 2]) - endPlatformX;
+                      // deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
                     
         
-                      const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX + deltaX), endPlatformY, direction, `edgeId=${edgeIds[0]}`);
+                      const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX + D3DrawLine.TRAIN_OFFSET_DISTANCE), endPlatformY, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                       if (validatedPoint) {
                         points.push(validatedPoint[0], validatedPoint[1]);
                       }
@@ -1654,14 +1681,14 @@ private getValidatedPushPoint(points: string[], newX: number, newY: number, dire
                     if (direction === 0) {
                       /**上行取尾 */
               
-                      const validatedPoint = this.getValidatedPushPoint(points, x2, y2, direction, `edgeId=${edgeIds[0]}`);
+                      const validatedPoint = this.getValidatedPushPoint(points, x2, y2, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                       if (validatedPoint) {
                         points.push(validatedPoint[0], validatedPoint[1]);
                       }
                       
                     } else {
                       /**下行取头 */
-                      const validatedPoint = this.getValidatedPushPoint(points, x1, y1, direction, `edgeId=${edgeIds[0]}`);
+                      const validatedPoint = this.getValidatedPushPoint(points, x1, y1, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                       if (validatedPoint) {
                         points.push(validatedPoint[0], validatedPoint[1]);
                       }
@@ -1678,7 +1705,13 @@ private getValidatedPushPoint(points: string[], newX: number, newY: number, dire
               }
             }
 
-            pointsList.push(points);
+            if(points.length>=4){
+              pointsList.push(points);
+            }
+            else{
+              console.error(`edgeId=${edgeIds[0]}路径点数小于4，不予绘制`);
+            }
+           
           }
 
           console.log(`7、${trainId}运行路径基点points:`, pointsList);
