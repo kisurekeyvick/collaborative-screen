@@ -3,125 +3,228 @@
 @import '@/assets/style/theme.scss';
 
 .InfoWarningPublish {
-    height: 100%;
-    overflow-y: hidden;
+  height: 100%;
+  overflow-y: hidden;
+  .carousel-list {
+    // padding: vh(12) 0;
+    height: vh(56);
+    overflow-y: auto;
 
-    .mixinTitle {
-        @include blockTitle;
+    &::-webkit-scrollbar {
+      width: 0px;
+      height: 0px;
+      background: transparent;
+      border-radius: 5px;
     }
 
-    .warning {
-        display: grid;
-        grid-template-rows: 2fr 1fr;
-        grid-gap: vh(18);
-        font-size: vh(14);
-        height: 100%;
+    .carousel-autoplay {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+
+      &.scroll {
+        animation: scrollRun 70s linear infinite;
+      }
     }
 
-    .warningTop {
-        background: url('../../../../assets/img/monitoring/lineChartContentRight/weatherBg.png');
-        background-size: 100% 100%;
+    .carousel-autoplay__item {
+      text-align: center;
+
+      &:not(:last-child) {
+        margin-right: vw(3);
+        // border-right: vw(1) dotted #fff;
+      }
+
+      .autoplay-item__top {
         display: grid;
-        grid-template-columns: vw(90) 1fr;
-        color: $Block_Table_Head_Txt_Color;
-        padding: vh(12) vw(12);
-        
-
-        .warningTopLeft {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-
-            img {
-                width: vw(32);
-            }
-
-            p {
-                font-size: vh(12);
-                margin-top: vh(3);
-            }
-        }
-
-        .warningTopRight {
-            display: flex;
-            align-items: center;
-
-            img {
-                width: vw(45);
-            }
-
-            p {
-                font-size: vh(12);
-            }
-        }
-    }
-
-    .warningBottom {
-        display: grid;
-        grid-template-columns: vw(35) 1fr;
-        grid-gap: vw(12);
-        padding: vh(10);
+        grid-template-columns: vw(20) vw(60) 1fr 1fr;
         align-items: center;
-        @include inlinearGradientBox;
-        margin-top: -5px;
-        cursor: pointer;
 
-        .warningIcon {
-            background-color: $warnColor;
-            border-radius: 50%;
-            width: vw(35);
-            height: vw(35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-
-            img {
-                width: vw(40);
-            }
-
-            :global {
-                .icon-warning {
-                    margin-top: vh(-3);
-                    font-size: vh(20);
-                }
-            }
+        span {
+          font-size: vh(16);
+          padding: 0 vw(6);
+          border-radius: vw(4);
+          display: inline-block;
+          @include scale;
+        }
+        .teamLeader {
+          color: #fff;
+        }
+        .dutyName {
+          color: #fff;
+          background-color: #069a15;
         }
 
-        .warningContent {
-            display: grid;
-            grid-template-rows: 1fr 1fr;
-            color: $Block_Table_Head_Txt_Color;
-
-            span:last-child {
-                display: block;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                margin-top: vh(2);
-            }
+        .teamName {
+          color: #fff;
+          background-color: #da7808;
         }
-    }
+        .btn_right,
+        .btn_wrong {
+          border-radius: 50%;
+          width: 15px;
+          height: 15px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .btn_right {
+          background: cyan;
+        }
+        .btn_wrong {
+          background-color: #b9b8b8;
+        }
+      }
 
-    .noDatawarningBottom {
+      .autoplay-item__bottom {
         display: grid;
-        grid-template-columns: 1fr;
-        height: vh(70);
+        grid-template-columns: vw(50) 1fr;
 
-        .empty {
-            height: vh(70);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            :global {
-                .ant-empty-description {
-                    color: $Block_Table_Head_Txt_Color;
-                    font-size: vh(16);
-                }
-            }
+        .autoplay-item__icon-box {
+          display: flex;
+          justify-content: center;
+          align-items: center;
         }
-        
+
+        .duty-item__icon {
+          width: vw(16);
+          height: vw(16);
+          border-radius: 50%;
+          display: block;
+          color: #000;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-size: vh(12);
+
+          &.right {
+            background-color: #80d9c5;
+          }
+
+          &.wrong {
+            background-color: #e96827;
+          }
+        }
+
+        span:last-child {
+          font-size: vh(12);
+        }
+      }
     }
+  }
+  .mixinTitle {
+    @include blockTitle;
+  }
+
+  .warning {
+    display: grid;
+    grid-template-rows: 2fr 1fr;
+    grid-gap: vh(18);
+    font-size: vh(14);
+    height: 100%;
+  }
+
+  .warningTop {
+    background: url('../../../../assets/img/monitoring/lineChartContentRight/weatherBg.png');
+    background-size: 100% 100%;
+    display: grid;
+    grid-template-columns: vw(90) 1fr;
+    color: $Block_Table_Head_Txt_Color;
+    padding: vh(12) vw(12);
+
+    .warningTopLeft {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+
+      img {
+        width: vw(32);
+      }
+
+      p {
+        font-size: vh(12);
+        margin-top: vh(3);
+      }
+    }
+
+    .warningTopRight {
+      display: flex;
+      align-items: center;
+
+      img {
+        width: vw(45);
+      }
+
+      p {
+        font-size: vh(12);
+      }
+    }
+  }
+
+  .warningBottom {
+    display: grid;
+    grid-template-columns: vw(35) 1fr;
+    grid-gap: vw(12);
+    padding: vh(10);
+    align-items: center;
+    @include inlinearGradientBox;
+    margin-top: -5px;
+    cursor: pointer;
+
+    .warningIcon {
+      background-color: $warnColor;
+      border-radius: 50%;
+      width: vw(35);
+      height: vw(35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+
+      img {
+        width: vw(40);
+      }
+
+      :global {
+        .icon-warning {
+          margin-top: vh(-3);
+          font-size: vh(20);
+        }
+      }
+    }
+
+    .warningContent {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      color: $Block_Table_Head_Txt_Color;
+
+      span:last-child {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: vh(2);
+      }
+    }
+  }
+
+  .noDatawarningBottom {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: vh(70);
+
+    .empty {
+      height: vh(70);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      :global {
+        .ant-empty-description {
+          color: $Block_Table_Head_Txt_Color;
+          font-size: vh(16);
+        }
+      }
+    }
+  }
 }
