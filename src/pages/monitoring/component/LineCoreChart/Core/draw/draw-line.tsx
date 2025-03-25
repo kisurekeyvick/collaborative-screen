@@ -73,7 +73,7 @@ export enum EventEmitEnum {
 
 export class D3DrawLine {
   /** 列车参数配置 */
-  static readonly TRAIN_OFFSET_DISTANCE = 50;
+  static readonly TRAIN_OFFSET_DISTANCE = 42;
   static readonly TRAIN_SCALE_RATIO = 1.5; // 列车整体缩放倍数
 
   svgRoot: d3.Selection<any, unknown, HTMLElement, any>;
