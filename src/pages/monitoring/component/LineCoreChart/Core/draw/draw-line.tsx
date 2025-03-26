@@ -219,10 +219,14 @@ private getValidatedPushPoint(
       const correctedX = direction === 0
         ? endPlatformX - offset
         : endPlatformX + offset;
-      console.warn(
-        `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已纠正为 ${correctedX}`
-      );
+      // console.warn(
+      //   `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已纠正为 ${correctedX}`
+      // );
       newX = correctedX;
+       console.warn(
+        `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已忽略！`
+      );
+      return null;
     }
   }
 
@@ -1653,7 +1657,7 @@ private getValidatedPushPoint(
                      
                         const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX - D3DrawLine.TRAIN_OFFSET_DISTANCE), endPlatformY, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                         if (validatedPoint) {
-                          points.push(validatedPoint[0], validatedPoint[1]);
+                          points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
                         }
                    
                     }
@@ -1666,7 +1670,7 @@ private getValidatedPushPoint(
         
                       const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX + D3DrawLine.TRAIN_OFFSET_DISTANCE), endPlatformY, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                       if (validatedPoint) {
-                        points.push(validatedPoint[0], validatedPoint[1]);
+                        points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
                       }
                       
                     }
@@ -1683,14 +1687,14 @@ private getValidatedPushPoint(
               
                       const validatedPoint = this.getValidatedPushPoint(points, x2, y2, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                       if (validatedPoint) {
-                        points.push(validatedPoint[0], validatedPoint[1]);
+                        points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
                       }
                       
                     } else {
                       /**下行取头 */
                       const validatedPoint = this.getValidatedPushPoint(points, x1, y1, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
                       if (validatedPoint) {
-                        points.push(validatedPoint[0], validatedPoint[1]);
+                        points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
                       }
                     }
                   } catch (error) {
@@ -1735,12 +1739,6 @@ private getValidatedPushPoint(
             }
             
 
-            if (points.length >= 4) {
-              pointsList.push(points);
-            } else {
-              console.error(`edgeId=${edgeIds[0]}路径点数小于4（去重后），不予绘制`);
-            }
-            
            
           }
 
