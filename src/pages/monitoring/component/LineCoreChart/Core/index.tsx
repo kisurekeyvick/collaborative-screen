@@ -234,7 +234,7 @@ const Core: FC<IProps> = (props: IProps) => {
   useEffect(() => {
     /** 关系表 */
     const { trainStatusList, stationRouteRelationList = [] } = props;
-    console.log('trainStatusList', trainStatusList);
+    // console.log('trainStatusList', trainStatusList);
     // console.log(`
     //   关系表：${stationRouteRelationList}
     //   ---------
@@ -290,7 +290,7 @@ const Core: FC<IProps> = (props: IProps) => {
       })
       .filter((i) => i);
 
-    console.log('vehicleStatus:newTrainStatusList', newTrainStatusList);
+    // console.log('vehicleStatus:newTrainStatusList', newTrainStatusList);
     if (newTrainStatusList.length === 0) {
       console.warn(
         `缺少数据,请检查数据库数据，当前接口：prod-api/position/display/vehicleStatus  返回的数据为：`,

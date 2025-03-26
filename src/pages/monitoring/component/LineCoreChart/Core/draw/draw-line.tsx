@@ -223,7 +223,7 @@ private getValidatedPushPoint(
       //   `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已纠正为 ${correctedX}`
       // );
       newX = correctedX;
-       console.warn(
+       console.error(
         `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已忽略！`
       );
       return null;
@@ -476,7 +476,7 @@ private getValidatedPushPoint(
 
       if (SVG('#' + platform_svg_id + '_Group')) {
         //终于看开爱回不来
-        console.info("终于看开爱回不来")
+        // console.info("终于看开爱回不来")
 
         //集合啦
         /**
@@ -1526,9 +1526,7 @@ private getValidatedPushPoint(
 
         /** 在站台中了 */
    
-        /** 列车颜色处理 */
-        this.setTrainColor(trainId, trainViewType, trainConfig_stopColor);
-
+     
         if(svgTrainGroup){
         switch (trainViewType) {
           case 0:
@@ -1549,6 +1547,10 @@ private getValidatedPushPoint(
           default:
             break;
         }
+
+           /** 列车颜色处理 */
+           this.setTrainColor(trainId, trainViewType, trainConfig_stopColor);
+
       }
 
         /** 结束动画 */
@@ -1709,6 +1711,7 @@ private getValidatedPushPoint(
               }
             }
 
+     
             if (points.length >= 4) {
               const cleanedPoints = [];
               let i = 0;
@@ -1733,9 +1736,30 @@ private getValidatedPushPoint(
                 pointsList.push(cleanedPoints);
               } else {
                 console.error(`edgeId=${edgeIds[0]}路径点数小于4（去重后），不予绘制`);
+                      /** 结束动画 */
+                      svgTrainGroup.timeline().finish();
+                      // 删除动画列表中符合的列车
+                      this.animateList = this.animateList.filter((item) => !(item.trainId === trainId));
+                      const train_item = trainInfoGroup.select(`#${trainId}`);
+                      train_item.remove();
+                      console.error(
+                        `⚠️列车[${trainId}] 严重错误，已移除！`
+                      );
+                    return;
               }
             } else {
               console.error(`edgeId=${edgeIds[0]}路径点数小于4，不予绘制`);
+                /** 结束动画 */
+                 svgTrainGroup.timeline().finish();
+                // 删除动画列表中符合的列车
+                this.animateList = this.animateList.filter((item) => !(item.trainId === trainId));
+                const train_item = trainInfoGroup.select(`#${trainId}`);
+                train_item.remove();
+                console.error(
+                  `⚠️列车[${trainId}] 严重错误，已移除！`
+                );
+      
+              return;
             }
             
 

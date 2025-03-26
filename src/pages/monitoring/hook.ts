@@ -69,7 +69,7 @@ export const loadVehicleStatus = async () => {
             return value;
         });
 
-        console.log('newDriverList', newDriverList);
+        // console.log('newDriverList', newDriverList);
         lineStore.setVehicleStatus(newDriverList);
     } catch (error) {}
 
