@@ -1705,12 +1705,31 @@ private getValidatedPushPoint(
               }
             }
 
-            if(points.length>=4){
-              pointsList.push(points);
-            }
-            else{
+            if (points.length >= 4) {
+              // 检查是否有连续重复的点对
+              for (let i = 0; i < points.length - 2; i += 2) {
+                const x1 = points[i];
+                const y1 = points[i + 1];
+                const x2 = points[i + 2];
+                const y2 = points[i + 3];
+            
+                if (x1 === x2 && y1 === y2) {
+                  // 删除重复的两个点
+                  points.splice(i, 2); // 删除第一个点
+                  points.splice(i, 2); // 删除第二个点（原本是后一个点，现在移到了前面）
+                  i -= 2; // 回退检查前一个点对
+                }
+              }
+            
+              if (points.length >= 4) {
+                pointsList.push(points);
+              } else {
+                console.error(`edgeId=${edgeIds[0]}路径点数小于4（去重后），不予绘制`);
+              }
+            } else {
               console.error(`edgeId=${edgeIds[0]}路径点数小于4，不予绘制`);
             }
+            
            
           }
 
