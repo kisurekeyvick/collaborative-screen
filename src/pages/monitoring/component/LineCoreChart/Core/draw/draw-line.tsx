@@ -2001,8 +2001,8 @@ private getValidatedPushPoint(
       /** TODO: 没有对应的坐标，需要给予特别的值 */
       console.warn(`${train.trainId}没有对应的坐标,调整为x: 0,y: 0`);
       return {
-        x: 0,
-        y: 0,
+        x: -1000,
+        y: -1000,
       };
     }
 
