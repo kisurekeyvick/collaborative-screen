@@ -46,14 +46,14 @@ export default defineConfig({
       NODE_ENV: 'development',
       UMI_ENV: 'development',
       PUBLIC_PATH: '/',
-      PROXY_URL: 'http://172.19.200.24:4188/prod-api', //'https://sc2.microspicy.com:8077/prod-api',
+      PROXY_URL: 'http://52.83.93.153:4189/prod-api', //'https://sc2.microspicy.com:8077/prod-api',
       //   PROXY_URL: 'http://10.10.20.13:4188/prod-api', //'https://sc2.microspicy.com:8077/prod-api', //'http://dev.unint32.com/prod-api'
       // PROXY_URL: 'http://172.19.200.24:4188/prod-api',
     },
   },
   proxy: {
     '/prod-api': {
-      target: 'http://172.19.200.24:4188/prod-api',
+      target: 'http://52.83.93.153:4189/prod-api',
       //   target: 'http://10.10.20.13:4188/prod-api',
       // target: 'http://172.19.200.24:4188/prod-api',
       changeOrigin: true,

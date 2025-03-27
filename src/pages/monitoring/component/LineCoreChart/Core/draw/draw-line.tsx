@@ -200,51 +200,31 @@ setTrainColor(trainId: string, trainViewType: number, color: string) {
 
 
 /**
- * 获取合法的 [x, y] 坐标，如果方向不符则回退，如果离终点太近则自动偏移
+ * 获取合法的 [x, y] 坐标，如果方向不符则回退
  */
 private getValidatedPushPoint(
   points: string[],
   newX: number,
   newY: number,
   direction: number,
-  context: string = '',
-  endPlatformX?: number
+  context: string = ''
 ): [number, number] | null {
-  const offset = D3DrawLine.TRAIN_OFFSET_DISTANCE;
-
-  // 修正距离终点太近的情况
-  if (typeof endPlatformX === 'number') {
-    const distance = Math.abs(newX - endPlatformX);
-    if (distance < offset) {
-      const correctedX = direction === 0
-        ? endPlatformX - offset
-        : endPlatformX + offset;
-      // console.warn(
-      //   `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已纠正为 ${correctedX}`
-      // );
-      newX = correctedX;
-       console.error(
-        `⚠️[${context}] 点(${newX})距终点(${endPlatformX})过近（<${offset}），已忽略！`
-      );
-      return null;
-    }
-  }
-
-  // 检查方向是否正确
   if (points.length >= 2) {
     const prevX = Number(points[points.length - 2]);
     const prevY = Number(points[points.length - 1]);
+
     if (direction === 0 && newX < prevX) {
-      console.error(`数据严重错误，可能引发【非常严重】后果，任何人看到这条报错时，请务必引起重视，❌[${context}] 上行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
-      return null; // 回退补救
+      console.error(`❌[${context}] 上行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
+      return null;
     } else if (direction !== 0 && newX > prevX) {
-      console.error(`数据严重错误，可能引发【非常严重】后果，任何人看到这条报错时，请务必引起重视❌[${context}] 下行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
+      console.error(`❌[${context}] 下行方向X值校验错误：prevX=${prevX}, newX=${newX}`);
       return null;
     }
   }
 
   return [newX, newY];
 }
+
 
 
 
@@ -1604,12 +1584,61 @@ private getValidatedPushPoint(
             platformInfo;
           console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList);
 
+          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList);
+
+          /** 新增加逻辑：确定合理的停车点，并裁剪edgeIds */
+          const lastEdgeSegment = routeEdgeList[routeEdgeList.length - 1];
+          const edgeIds = lastEdgeSegment.split(';');
+          
+          let parkingEdgeIndex = -1;
+          let parkingPoint = null;
+          
+          for (let idx = edgeIds.length - 1; idx >= 0; idx--) {
+            const route = this.routeList.find(item => item.edgeId === edgeIds[idx]);
+            if (route) {
+              const { x1, y1, x2, y2 } = route;
+              const midpointX = (Number(x1) + Number(x2)) / 2;
+              const midpointY = (Number(y1) + Number(y2)) / 2;
+          
+              const distance = Math.sqrt((midpointX - endPlatformX) ** 2 + (midpointY - endPlatformY) ** 2);
+          
+              if (distance > D3DrawLine.TRAIN_OFFSET_DISTANCE) {
+                parkingEdgeIndex = idx;
+                parkingPoint = { x: midpointX, y: midpointY };
+                break;
+              }
+            }
+          }
+          
+          let updatedRouteEdgeList = [...routeEdgeList];
+          if (parkingEdgeIndex >= 0) {
+            const newEdgeIds = edgeIds.slice(0, parkingEdgeIndex);
+            updatedRouteEdgeList[updatedRouteEdgeList.length - 1] = newEdgeIds.join(';');
+            console.log(`更新后的routeEdgeList为:`, updatedRouteEdgeList);
+            console.log(`新的edgeIds为:`, newEdgeIds);
+            console.log(`找到的停车点为:`, parkingPoint);
+          } else {
+            console.error(`未找到符合条件的停车点，开头的路径点数小于4，不予绘制`);
+            /** 结束动画 */
+             svgTrainGroup.timeline().finish();
+            // 删除动画列表中符合的列车
+            this.animateList = this.animateList.filter((item) => !(item.trainId === trainId));
+            const train_item = trainInfoGroup.select(`#${trainId}`);
+            train_item.remove();
+            console.error(
+              `⚠️列车[${trainId}] 严重错误，已移除！`
+            );
+            return;
+          }
+          
+          /** 新增加逻辑结束 */
+
           /**分段处理!!! */
 
           let pointsList = new Array();
 
-          for (let eListIdx = 0; eListIdx < routeEdgeList.length; eListIdx++) {
-            const edgeIds = routeEdgeList[eListIdx].split(';');
+          for (let eListIdx = 0; eListIdx < updatedRouteEdgeList.length; eListIdx++) {
+            const edgeIds = updatedRouteEdgeList[eListIdx].split(';');
             let points = new Array();
             /** 这里是起点位置 */
             if (eListIdx === 0) {
@@ -1650,32 +1679,18 @@ private getValidatedPushPoint(
                   /**若最后一端,不加线段坐标 */
                   /**单个路径|多个路径情况 */
 
-                  if (direction === 0) {
-                    /**停在站外等待,上行- D3DrawLine.TRAIN_OFFSET_DISTANCE */
-                    //如果endPlatformX- D3DrawLine.TRAIN_OFFSET_DISTANCE 后比points中最后的一个点的x坐标还小 那么减半处理
-                    if (points.length >= 2) {
-                      // let deltaX = endPlatformX - Number(points[points.length - 2]);
-                      // deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
-                     
-                        const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX - D3DrawLine.TRAIN_OFFSET_DISTANCE), endPlatformY, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
-                        if (validatedPoint) {
-                          points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
-                        }
-                   
-                    }
-                  } else {
-                    /**停在站外等待,下行+ 38 */
-                    if (points.length >= 2) {
-                      // let deltaX = Number(points[points.length - 2]) - endPlatformX;
-                      // deltaX = deltaX > D3DrawLine.TRAIN_OFFSET_DISTANCE ? D3DrawLine.TRAIN_OFFSET_DISTANCE : deltaX;
-                    
-        
-                      const validatedPoint = this.getValidatedPushPoint(points, (endPlatformX + D3DrawLine.TRAIN_OFFSET_DISTANCE), endPlatformY, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
-                      if (validatedPoint) {
-                        points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
-                      }
-                      
-                    }
+                  /** 最新的逻辑体系下 这里不用区分上下行 只需要把 parkingPoint 作为路径的终点 */
+      
+                  const validatedPoint = this.getValidatedPushPoint(
+                    points,
+                    parkingPoint?.x,
+                    parkingPoint?.y,
+                    direction,
+                    `edgeId=${edgeIds[0]}`
+                  )
+
+                  if (validatedPoint) {
+                    points.push(validatedPoint[0].toString(), validatedPoint[1].toString())
                   }
                 } else {
                   /**非最后一段，正常处理!!! */
@@ -1687,14 +1702,14 @@ private getValidatedPushPoint(
                     if (direction === 0) {
                       /**上行取尾 */
               
-                      const validatedPoint = this.getValidatedPushPoint(points, x2, y2, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
+                      const validatedPoint = this.getValidatedPushPoint(points, x2, y2, direction, `edgeId=${edgeIds[0]}`);
                       if (validatedPoint) {
                         points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
                       }
                       
                     } else {
                       /**下行取头 */
-                      const validatedPoint = this.getValidatedPushPoint(points, x1, y1, direction, `edgeId=${edgeIds[0]}`, endPlatformX);
+                      const validatedPoint = this.getValidatedPushPoint(points, x1, y1, direction, `edgeId=${edgeIds[0]}`);
                       if (validatedPoint) {
                         points.push(validatedPoint[0].toString(), validatedPoint[1].toString());
                       }
@@ -1735,7 +1750,7 @@ private getValidatedPushPoint(
               if (cleanedPoints.length >= 4) {
                 pointsList.push(cleanedPoints);
               } else {
-                console.error(`edgeId=${edgeIds[0]}路径点数小于4（去重后），不予绘制`);
+                console.error(`以edgeId=${edgeIds[0]}开头的路径点数小于4（去重后），不予绘制`);
                       /** 结束动画 */
                       svgTrainGroup.timeline().finish();
                       // 删除动画列表中符合的列车
@@ -1748,7 +1763,7 @@ private getValidatedPushPoint(
                     return;
               }
             } else {
-              console.error(`edgeId=${edgeIds[0]}路径点数小于4，不予绘制`);
+              console.error(`以edgeId=${edgeIds[0]}开头的路径点数小于4，不予绘制`);
                 /** 结束动画 */
                  svgTrainGroup.timeline().finish();
                 // 删除动画列表中符合的列车
