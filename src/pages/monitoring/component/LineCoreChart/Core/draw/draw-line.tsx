@@ -1644,17 +1644,20 @@ private getValidatedPushPoint(
             if (eListIdx === 0) {
               /**添加起点站台 */
 
-              var startX = startPlatformX;
-               /** 此处进行偏移 */
-               if (direction === 0) {
-                /**上行+ TRAIN_OFFSET_DISTANCE */
-                startX = startPlatformX + D3DrawLine.TRAIN_OFFSET_DISTANCE;
-              } else {
-                /**下行- TRAIN_OFFSET_DISTANCE */
-                startX = startPlatformX - D3DrawLine.TRAIN_OFFSET_DISTANCE;
-              }
+              // var startX = startPlatformX;
+              //  /** 此处进行偏移 */
+              //  if (direction === 0) {
+              //   /**上行+ TRAIN_OFFSET_DISTANCE */
+              //   startX = startPlatformX + D3DrawLine.TRAIN_OFFSET_DISTANCE;
+              // } else {
+              //   /**下行- TRAIN_OFFSET_DISTANCE */
+              //   startX = startPlatformX - D3DrawLine.TRAIN_OFFSET_DISTANCE;
+              // // }
 
-              points.push(startX.toString(), startPlatformY.toString());
+              // points.push(departurePoint.x.toString(), departurePoint.y.toString());
+
+
+              points.push(startPlatformX.toString(), startPlatformY.toString());
             } else {
               /**添加线段起点 */
               const route = this.routeList.find((item) => item.edgeId === edgeIds[0]);
