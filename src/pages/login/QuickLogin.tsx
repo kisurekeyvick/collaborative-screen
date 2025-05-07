@@ -1,3 +1,13 @@
+/*
+ * @Author: 问治瑄 wikxuan@163.com
+ * @Date: 2025-02-05 11:08:38
+ * @LastEditors: 问治瑄 wikxuan@163.com
+ * @LastEditTime: 2025-04-24 14:50:53
+ * @FilePath: /collaborative-screen/src/pages/login/QuickLogin.tsx
+ * @Description:
+ *
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved.
+ */
 import { FC, useEffect, useRef, useState } from 'react'
 import { loadUserInfo, loadUserLinePermission } from '@/pages/login/config'
 import appStore from '@/store/appStore'
@@ -40,6 +50,7 @@ const QuickLogin: FC = () => {
     const redirect = getHashQuery('redirect')
     console.log(location, 'oldUrlToken')
     console.log(newUrlToken, 'newUrlToken')
+    console.log(lineCode, 'lineCode')
 
     urlToken && appStore.setToken(urlToken, true)
 

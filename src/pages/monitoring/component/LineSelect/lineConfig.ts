@@ -225,9 +225,9 @@ export const storeSelectedLine = (lineCode: string) => {
  * @desc 获取权限内的路线列表
  */
 export const getPermissionLineList = () => {
-  const permissionLineList = Storage.get(storageEnum.PERMISSIONLINELIST);
-  return getLineList(permissionLineList || []);
-};
+  const permissionLineList = Storage.get(storageEnum.PERMISSIONLINELIST)
+  return getLineList(permissionLineList || [])
+}
 
 /**
  * @function

@@ -327,22 +327,22 @@ const Monitoring: React.FC<Props> = (props) => {
     const earlyWarnTime = 1000 * 10
     intervalRef.current.loadAtsStatus = setInterval(() => {
       loadAtsStatus()
-    }, time)
+    }, 1000 * 30)
     intervalRef.current.loadyardDriverStatus = setInterval(() => {
       loadyardDriverStatus()
-    }, time)
+    }, 1000 * 30)
     intervalRef.current.loadWaitingDriverStatus = setInterval(() => {
       loadWaitingDriverStatus()
-    }, time)
+    }, 1000 * 30)
     intervalRef.current.loadVehicleStatus = setInterval(() => {
       loadVehicleStatus()
     }, time)
     intervalRef.current.loadStationStatus = setInterval(() => {
       loadStationStatus()
-    }, time)
+    }, 1000 * 30)
     intervalRef.current.loadEarlyWarning = setInterval(() => {
       loadEarlyWarning()
-    }, earlyWarnTime)
+    }, 1000 * 30)
   }
 
   /**
@@ -377,8 +377,8 @@ const Monitoring: React.FC<Props> = (props) => {
     loadIntervalData()
 
     setTimeout(() => {
-      appStore.updateResizeChange();
-    }, 1000 * 5);
+      appStore.updateResizeChange()
+    }, 1000 * 5)
   }
 
   /**

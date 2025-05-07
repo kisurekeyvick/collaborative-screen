@@ -13,6 +13,7 @@ import TextArea from 'antd/lib/input/TextArea'
 import dayjs from 'dayjs'
 import { Storage } from '@/utils/storage'
 import { storageEnum } from '@/service/enum/storageEnum'
+import DriverRadarChart from './DriverRadarChart'
 interface IProps {
   onClose: Function
   onEmit: Function
@@ -717,7 +718,7 @@ const LineDriverInfo: FC<IProps> = (props) => {
       maskClosable={true}
       mask={false}
       wrapClassName="driverInfo-modal"
-      width={800}
+      width={1000}
       title={null}
       open={show}
       onCancel={handleCancel}
@@ -822,8 +823,8 @@ const LineDriverInfo: FC<IProps> = (props) => {
                 <span className="useInfo-item_colon">：</span>
               </div>
             </div>
-            <div className="usePhoto">
-              <img src={SvgPersonInfoTrain} alt="usePhoto" />
+            <div className="usePhoto" style={{ minWidth: '350px' }}>
+              <DriverRadarChart driverInfo={payload} loading={loading} show={show} />
             </div>
           </div>
 

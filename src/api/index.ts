@@ -7,6 +7,18 @@ const getDefaultParams = () => ({
 })
 
 export const api = {
+  getFiveDimensionsChart: (params: Partial<IRequestParmas> = {}) => {
+    const data = params.data || {}
+    Object.assign(params, {
+      url: `/prod-api/basicData/dimensions/getFiveDimensionsChartByUserNameAndLineCode`,
+      method: 'GET',
+      data: {
+        ...getDefaultParams(),
+        ...data,
+      },
+    })
+    return useRequest(params)
+  },
   /** 存储路线图设置的数据 */
   saveLineSetting: (params: Partial<IRequestParmas> = {}) => {
     const data = params.data || {}
@@ -70,7 +82,7 @@ export const api = {
   },
   userLinePermission: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/basicData/line/list`,
+      url: `/prod-api/basicData/line/listScope`,
       method: 'GET',
       data: {
         // ...getDefaultParams(),
@@ -598,16 +610,6 @@ export const lineApi = {
       method: 'GET',
       data: {
         ...getDefaultParams(),
-      },
-    })
-    return useRequest(params)
-  },
-  userLinePermission: (params: Partial<IRequestParmas> = {}) => {
-    Object.assign(params, {
-      url: `/prod-api/basicData/line/list`,
-      method: 'GET',
-      data: {
-        // ...getDefaultParams(),
       },
     })
     return useRequest(params)
