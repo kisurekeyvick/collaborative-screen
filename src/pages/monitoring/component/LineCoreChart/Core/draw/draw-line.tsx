@@ -2466,12 +2466,16 @@ export class D3DrawLine {
    */
   locatePlateForm = (plateFormInfo: any) => {
     const { cx, cy } = plateFormInfo
+    console.log(cx, cy, 'plateFormInfo')
+
     /** 放大比例 */
     const scale = 3
     /** 距离X轴左侧位置 */
     const locateDir = cx - 300
     /** 距离Y轴下面位置 */
     const offsetY = getYCoordinate(cy)
+    console.log(offsetY)
+
     this.zoomEvent!.transition()
       .duration(250)
       .call(this.zoom!.transform, d3.zoomIdentity.translate((0 - locateDir) * scale, offsetY).scale(scale))

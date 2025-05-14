@@ -1,31 +1,31 @@
-import { Env } from '@/api/env';
-import { Storage } from '@/utils/storage';
-import { storageEnum } from '@/service/enum/storageEnum';
-import Line1Pic from '@/assets/img/collaborative/SHM_Line_1_icon.svg';
-import Line2Pic from '@/assets/img/collaborative/SHM_Line_2_icon.svg';
-import Line3Pic from '@/assets/img/collaborative/SHM_Line_3_icon.svg';
-import Line4Pic from '@/assets/img/collaborative/SHM_Line_4_icon.svg';
-import Line5Pic from '@/assets/img/collaborative/SHM_Line_5_icon.svg';
-import Line6Pic from '@/assets/img/collaborative/SHM_Line_6_icon.svg';
-import Line7Pic from '@/assets/img/collaborative/SHM_Line_7_icon.svg';
-import Line8Pic from '@/assets/img/collaborative/SHM_Line_8_icon.svg';
-import Line9Pic from '@/assets/img/collaborative/SHM_Line_9_icon.svg';
-import Line10Pic from '@/assets/img/collaborative/SHM_Line_10_icon.svg';
-import Line11Pic from '@/assets/img/collaborative/SHM_Line_11_icon.svg';
-import Line12Pic from '@/assets/img/collaborative/SHM_Line_12_icon.svg';
-import Line13Pic from '@/assets/img/collaborative/SHM_Line_13_icon.svg';
-import Line14Pic from '@/assets/img/collaborative/SHM_Line_14_icon.svg';
-import Line15Pic from '@/assets/img/collaborative/SHM_Line_15_icon.svg';
-import Line16Pic from '@/assets/img/collaborative/SHM_Line_16_icon.svg';
-import Line17Pic from '@/assets/img/collaborative/SHM_Line_17_icon.svg';
-import Line18Pic from '@/assets/img/collaborative/SHM_Line_18_icon.svg';
-import LinePJPic from '@/assets/img/collaborative/SHM_Line_PJ_icon.svg';
+import { Env } from '@/api/env'
+import { Storage } from '@/utils/storage'
+import { storageEnum } from '@/service/enum/storageEnum'
+import Line1Pic from '@/assets/img/collaborative/SHM_Line_1_icon.svg'
+import Line2Pic from '@/assets/img/collaborative/SHM_Line_2_icon.svg'
+import Line3Pic from '@/assets/img/collaborative/SHM_Line_3_icon.svg'
+import Line4Pic from '@/assets/img/collaborative/SHM_Line_4_icon.svg'
+import Line5Pic from '@/assets/img/collaborative/SHM_Line_5_icon.svg'
+import Line6Pic from '@/assets/img/collaborative/SHM_Line_6_icon.svg'
+import Line7Pic from '@/assets/img/collaborative/SHM_Line_7_icon.svg'
+import Line8Pic from '@/assets/img/collaborative/SHM_Line_8_icon.svg'
+import Line9Pic from '@/assets/img/collaborative/SHM_Line_9_icon.svg'
+import Line10Pic from '@/assets/img/collaborative/SHM_Line_10_icon.svg'
+import Line11Pic from '@/assets/img/collaborative/SHM_Line_11_icon.svg'
+import Line12Pic from '@/assets/img/collaborative/SHM_Line_12_icon.svg'
+import Line13Pic from '@/assets/img/collaborative/SHM_Line_13_icon.svg'
+import Line14Pic from '@/assets/img/collaborative/SHM_Line_14_icon.svg'
+import Line15Pic from '@/assets/img/collaborative/SHM_Line_15_icon.svg'
+import Line16Pic from '@/assets/img/collaborative/SHM_Line_16_icon.svg'
+import Line17Pic from '@/assets/img/collaborative/SHM_Line_17_icon.svg'
+import Line18Pic from '@/assets/img/collaborative/SHM_Line_18_icon.svg'
+import LinePJPic from '@/assets/img/collaborative/SHM_Line_PJ_icon.svg'
 
 export interface ILineInfo {
-  imgSrc: any;
-  lineCode: string;
-  updateTime?: number;
-  [key: string]: any;
+  imgSrc: any
+  lineCode: string
+  updateTime?: number
+  [key: string]: any
 }
 
 /**
@@ -161,7 +161,7 @@ export const getTotalLine = () => [
     value: '18',
     linkUrl: getLinkUrl('18'),
   },
-];
+]
 
 /**
  * @function
@@ -171,13 +171,13 @@ export const getTotalLine = () => [
  */
 const getLinkUrl = (lineCode: string) => {
   if (process.env.NODE_ENV === 'development') {
-    return '';
+    return ''
   }
 
   // TODO: 等待调整
   return ''
   //return `${window.location.origin}/datamonitor/#/monitoring`;
-};
+}
 
 /**
  * ❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤
@@ -186,39 +186,39 @@ const getLinkUrl = (lineCode: string) => {
  * ❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤❤
  */
 export const getLineList: (permissionLine: string[]) => Array<{
-  name: string;
-  imgSrc: any;
-  value: string;
-  linkUrl: string;
+  name: string
+  imgSrc: any
+  value: string
+  linkUrl: string
 }> = (permissionLine: string[] = []) => {
-  const totalLine = getTotalLine();
+  const totalLine = getTotalLine()
 
   /** 如果权限没有，就暂时返回10号线 */
   if (permissionLine.length === 0) {
-    return [totalLine[1]];
+    return [totalLine[1]]
   }
 
   const finalLine = permissionLine
     .map((lineCode) => {
-      return totalLine.find((i) => i.value === lineCode);
+      return totalLine.find((i) => i.value === lineCode)
     })
     .filter((i) => i) as Array<{
-    name: string;
-    imgSrc: any;
-    value: string;
-    linkUrl: string;
-  }>;
+    name: string
+    imgSrc: any
+    value: string
+    linkUrl: string
+  }>
 
-  return finalLine;
-};
+  return finalLine
+}
 
 /**
  * @function
  * @desc 存储选择的路线
  */
 export const storeSelectedLine = (lineCode: string) => {
-  Storage.set(storageEnum.CURRENTLINECODE, lineCode);
-};
+  Storage.set(storageEnum.CURRENTLINECODE, lineCode)
+}
 
 /**
  * @function
@@ -235,55 +235,59 @@ export const getPermissionLineList = () => {
  * @returns
  */
 export const getDefaultLineInfo = (permissionLine: string[] = []) => {
-  const lineCode = Storage.get(storageEnum.CURRENTLINECODE);
-  const lineList = getPermissionLineList();
+  const lineCode = Storage.get(storageEnum.CURRENTLINECODE)
+  const lineList = getPermissionLineList()
   if (lineCode) {
     /** 如果存在缓存，即客户端本地缓存了选择的路线 */
-    const { imgSrc, value } = lineList.find((item) => item.value === lineCode)!;
+    console.log(lineCode, 'lineList')
+
+    const { imgSrc, value } = lineList.find((item) => item.value === lineCode)!
+    console.log(imgSrc, 'imgSrc')
+
     return {
       imgSrc,
       lineCode: value,
       updateTime: 0,
-    };
+    }
   }
 
   const { user } = Storage.get(storageEnum.USERINFO) || {
     user: { lastLoginLineCode: '' },
-  };
-  const { lastLoginLineCode } = user;
+  }
+  const { lastLoginLineCode } = user
   const defaultLineInfo = {
     imgSrc: Line10Pic,
     lineCode: Env.defaultLineCode,
     updateTime: 0,
-  };
+  }
 
   if (lastLoginLineCode === 'all') {
     /** 如果是all， 则默认返回5号线 */
-    return defaultLineInfo;
+    return defaultLineInfo
   } else if (lastLoginLineCode === '') {
     /** 直接返回默认的路线 */
-    return defaultLineInfo;
+    return defaultLineInfo
   } else {
     /** 如果上一次存在选择的路线 */
-    const target = lineList.find((item) => item.value === lastLoginLineCode);
+    const target = lineList.find((item) => item.value === lastLoginLineCode)
     if (target) {
-      const { imgSrc, value } = target;
+      const { imgSrc, value } = target
       return {
         imgSrc,
         lineCode: value,
         updateTime: 0,
-      };
+      }
     } else {
-      return defaultLineInfo;
+      return defaultLineInfo
     }
   }
-};
+}
 
 /**
  * @function
  * @desc 获取上一次选择的路线code
  */
 export const getLastSelectedLineCode = () => {
-  const lineCode = Storage.get(storageEnum.CURRENTLINECODE);
-  return lineCode || Env.defaultLineCode;
-};
+  const lineCode = Storage.get(storageEnum.CURRENTLINECODE)
+  return lineCode || Env.defaultLineCode
+}

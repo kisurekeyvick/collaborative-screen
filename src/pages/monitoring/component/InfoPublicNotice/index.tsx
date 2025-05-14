@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import lineStore from '@/store/lineStore';
+import lineStore from '@/store/lineStore'
 import type { IPublicNotice } from '@/store/lineStore'
-import dayjs from 'dayjs';
-import { Empty } from 'antd';
+import dayjs from 'dayjs'
+import { Empty } from 'antd'
 import ScrollBoard from '@/components/datav/scroll-board'
 import { Storage } from '@/utils/storage'
 import { observer } from 'mobx-react-lite'
@@ -19,8 +19,8 @@ interface Props {
 const noticeTypeEnum: {
   [key: string]: string
 } = {
-  1: '公告',
-  2: '通知',
+  1: '通知',
+  2: '公告',
 }
 
 const getDefaultData = () => {
@@ -57,6 +57,7 @@ const InfoPublicNotice: React.FC<Props> = (props) => {
       return []
     }
   }, [lineStore.publicNoticeList])
+  console.log(noticeList, 'noticeList')
 
   return (
     <div className={styles.InfoPublicNotice}>
@@ -69,30 +70,24 @@ const InfoPublicNotice: React.FC<Props> = (props) => {
         <div className={styles.mixinTitleContent}>公告与通知</div>
       </div>
       <div className={styles.noticeList}>
-        {
-          noticeList.length > 0 && (
-            <ScrollBoard id="ScrollBoard_NoticeList" start={0} stepTime={1000 * 3} stepCount={noticeList.length}>
-              {noticeList.map((notice, index) => {
-                return (
-                  <>
-                    <div className={styles.noticeItem} key={index}>
-                      <span className={styles.noticeItemTag}>{noticeTypeEnum[notice.noticeType] || '公告'}</span>
-                      <span className={styles.noticeItemTxt}>{notice.noticeContent}</span>
-                      <span className={styles.noticeItemTime}>{dayjs(notice.updateTime).format('M月D日')}</span>
-                    </div>
-                    <div className={styles.noticeItemBottom} />
-                  </>
-                )
-              })}
-            </ScrollBoard>
-          )
-        }
+        {noticeList.length > 0 && (
+          <ScrollBoard id="ScrollBoard_NoticeList" start={0} stepTime={1000 * 3} stepCount={noticeList.length}>
+            {noticeList.map((notice, index) => {
+              return (
+                <>
+                  <div className={styles.noticeItem} key={index}>
+                    <span className={styles.noticeItemTag}>{noticeTypeEnum[notice.noticeType] || '通知'}</span>
+                    <span className={styles.noticeItemTxt}>{notice.noticeContent}</span>
+                    <span className={styles.noticeItemTime}>{dayjs(notice.updateTime).format('M月D日')}</span>
+                  </div>
+                  <div className={styles.noticeItemBottom} />
+                </>
+              )
+            })}
+          </ScrollBoard>
+        )}
 
-        {
-            noticeList.length === 0 && (
-                <Empty className={styles.empty} description="暂无数据" />
-            )
-        }
+        {noticeList.length === 0 && <Empty className={styles.empty} description="暂无数据" />}
       </div>
       {/* {
                 editModalProps.show && (

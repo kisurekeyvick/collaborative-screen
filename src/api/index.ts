@@ -425,18 +425,18 @@ export const api = {
     })
     return useRequest(params)
   },
-  // task/notice/list
-  listNotice: (params: Partial<IRequestParmas> = {}) => {
-    Object.assign(params, {
-      url: `/prod-api/task/notice/listForManager`,
-      method: 'GET',
-      data: {
-        ...params.data,
-        ...getDefaultParams(),
-      },
-    })
-    return useRequest(params)
-  },
+  //   // task/notice/list
+  //   listNotice: (params: Partial<IRequestParmas> = {}) => {
+  //     Object.assign(params, {
+  //       url: `/prod-api/task/notice/listForManager`,
+  //       method: 'GET',
+  //       data: {
+  //         ...params.data,
+  //         ...getDefaultParams(),
+  //       },
+  //     })
+  //     return useRequest(params)
+  //   },
   // /prod-api/system/online/list
   listOnline: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
@@ -758,6 +758,9 @@ export const lineApi = {
       data: {
         ...getDefaultParams(),
         deleteFlag: 0,
+        'params%5Btypes%5D': '1, 2',
+        pageNum: 1,
+        pageSize: 15,
         ...params.data,
       },
     })
