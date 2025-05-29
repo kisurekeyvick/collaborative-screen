@@ -59,6 +59,7 @@ import classNames from 'classnames'
 import userImage from '@/assets/img/common/image.png'
 import ai from '@/assets/img/common/ai.png'
 import AIChatModal from './component/AIChatModal'
+import { api } from '@/api'
 const { confirm } = Modal
 
 interface Props {
@@ -68,7 +69,7 @@ interface Props {
 const Monitoring: React.FC<Props> = (props) => {
   const navigate = useNavigate()
   const [input, setInput] = useState('')
-
+  const [isAuthLoading, setIsAuthLoading] = useState(false)
   // const [companyName, setcompanyName] = useState<string>('上海XX线运营协同中心');
   const [currentTime, setCurrentTime] = useState<string>(dayjs().format('YYYY-MM-DD HH:mm'))
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false)
@@ -286,6 +287,10 @@ const Monitoring: React.FC<Props> = (props) => {
    * @desc 定时器中初次加载的数据
    */
   const loadFirstRenderData = async () => {
+    if (appStore.displayToken === 'Denied') {
+      console.log('授权已被拒绝，跳过数据加载')
+      return
+    }
     /** 加载站台、路线关系数据 */
     loadStationRouteRelation()
     /** 加载 ats状态数据 */
@@ -315,6 +320,10 @@ const Monitoring: React.FC<Props> = (props) => {
    * @desc 加载定时数据
    */
   const loadIntervalData = () => {
+    if (appStore.displayToken === 'Denied') {
+      console.log('授权已被拒绝，跳过定时器设置')
+      return
+    }
     /** 一次性全部清除定时器 */
     clearInterval(intervalRef.current!.loadAtsStatus!)
     clearInterval(intervalRef.current!.loadyardDriverStatus!)
@@ -359,30 +368,6 @@ const Monitoring: React.FC<Props> = (props) => {
 
   /**
    * @function
-   * @desc 初始化页面
-   */
-  const initPageInfo = async () => {
-    /** 初始化车头展示信息 */
-    initTrainHalfCircleTopType()
-
-    /** 初始化，不展示路线图 */
-    lineStore.setShowLineChart(false)
-
-    /**
-     * @desc 因为定时器延后执行，所有有些方法必须在最开始执行一遍
-     */
-    loadFirstRenderData()
-
-    /** 加载定时数据 */
-    loadIntervalData()
-
-    setTimeout(() => {
-      appStore.updateResizeChange()
-    }, 1000 * 5)
-  }
-
-  /**
-   * @function
    * @desc 退出登录
    */
   const handleExit = () => {
@@ -392,32 +377,173 @@ const Monitoring: React.FC<Props> = (props) => {
       content: '是否确认退出登录？',
       cancelText: '取消',
       okText: '确认',
-      onOk() {
-        appStore.appLogOut()
-        navigate({ pathname: '/' }, { replace: true })
+      async onOk() {
+        await api.deleteDisplayLogOut()
+        setTimeout(() => {
+          appStore.appLogOut()
+          navigate({ pathname: '/' }, { replace: true })
+        }, 1000)
       },
       onCancel() {},
     })
   }
+  const initializeAuth = async () => {
+    try {
+      setIsAuthLoading(true)
+      // 使用 performance API 检查是否是页面刷新
+      const isPageRefresh = performance.navigation
+        ? performance.navigation.type === 1
+        : window.performance
+            .getEntriesByType('navigation')
+            .some((nav) => (nav as PerformanceNavigationTiming).type === 'reload')
+      let authResponse
+      if (isPageRefresh) {
+        // 页面刷新时，先注销显示令牌再获取新的授权
+        await api.deleteDisplayLogOut()
+        console.log('成功注销之前的显示令牌')
+        authResponse = await api.getDisplayAuth({ data: { displayType: 'collaborativeScreen' } })
+      } else {
+        // 首次加载时，直接获取授权
+        authResponse = await api.getDisplayAuth({ data: { displayType: 'collaborativeScreen' } })
+        console.log('首次加载：获取显示授权成功', authResponse)
+      }
+      if (authResponse?.data?.token === 'Denied') {
+        // 设置授权状态为拒绝，这将阻止后续API调用
+        appStore.setDisplayToken('Denied')
+        // 获取当前环境的 baseURL
+        const baseUrl = window.location.origin // 获取当前域名和端口
+        Modal.warning({
+          title: '授权提示',
+          content: (
+            <div style={{ fontSize: '20px', textAlign: 'center', margin: '20px 0' }}>
+              已有打开的协同中心，页面将在3秒后关闭
+            </div>
+          ),
+          centered: true,
+          maskClosable: false,
+          closable: false,
+          footer: null,
+          width: 500,
+        })
+        // 设置3秒后销毁页面
+        setTimeout(() => {
+          console.log('3秒后自动关闭页面')
+          // 尝试关闭窗口
+          window.close()
+          // 如果 window.close() 失败，则重定向到当前环境的baseURL
+          setTimeout(() => {
+            window.location.href = baseUrl
+          }, 100)
+        }, 3000)
+        // 直接返回拒绝状态，不再执行后续代码
+        return { authStatus: 'denied' }
+      }
+      // 如果需要，可以将token存到store中
+      if (authResponse?.data?.token) {
+        appStore.setDisplayToken(authResponse.data.token)
+      }
+      return { ...authResponse, authStatus: 'granted' }
+    } catch (error) {
+      console.error('初始化授权过程中出现错误:', error)
+      throw error
+    } finally {
+      setIsAuthLoading(false)
+    }
+  }
+  // 修改initPageInfo确保返回Promise
+  const initPageInfo = async () => {
+    /** 初始化车头展示信息 */
+    initTrainHalfCircleTopType()
 
+    /** 初始化，不展示路线图 */
+    lineStore.setShowLineChart(false)
+
+    try {
+      /**
+       * @desc 因为定时器延后执行，所有有些方法必须在最开始执行一遍
+       */
+      await loadFirstRenderData()
+
+      /** 加载定时数据 */
+      loadIntervalData()
+
+      setTimeout(() => {
+        appStore.updateResizeChange()
+      }, 1000 * 5)
+    } catch (error) {
+      console.error('页面初始化数据加载失败:', error)
+      throw error // 重新抛出错误使外部可以捕获
+    }
+  }
+  const initialize = async () => {
+    try {
+      // 1. 首先进行授权初始化
+      const authResult = await initializeAuth()
+
+      // 如果授权被拒绝，直接返回，不执行后续代码
+      if (authResult?.authStatus === 'denied') {
+        console.log('授权被拒绝，终止初始化流程')
+        return
+      }
+      // 2. 授权完成后，执行页面初始化
+      await initPageInfo()
+      // 3. 设置时间更新定时器
+      intervalRef.current.timeInterval && clearInterval(intervalRef.current.timeInterval)
+      intervalRef.current.timeInterval = setInterval(() => {
+        updateCurrentTime()
+      }, 1000 * 30)
+    } catch (error) {
+      console.error('初始化过程出现错误:', error)
+      message.error('系统初始化失败，请刷新页面重试')
+    }
+  }
   useEffect(() => {
-    /** 执行初始化页面的配置数据 */
-    initPageInfo()
+    const handleBeforeUnload = (event) => {
+      const token = Storage.get(storageEnum.TOKEN)
+      const displayToken = appStore.displayToken
+      console.log(displayToken, 'displayToken')
 
-    intervalRef.current.timeInterval && clearInterval(intervalRef.current.timeInterval)
-    intervalRef.current.timeInterval = setInterval(() => {
-      updateCurrentTime()
-    }, 1000 * 30)
+      if (displayToken) {
+        try {
+          // 优先尝试使用 fetch 配合 keepalive
+          if ('fetch' in window) {
+            fetch('/prod-api/position/display/displayLogOut?displayType=collaborativeScreen', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: token,
+              },
+              body: JSON.stringify({ displayType: 'collaborativeScreen', displayToken }),
+              keepalive: true, // 这个选项确保即使页面卸载，请求也会继续发送
+            }).catch((e) => console.error('Fetch 请求失败:', e))
+          }
+          // 备用方案：使用 sendBeacon（不支持自定义请求头，但可用于简单发送）
+          else if (navigator.sendBeacon) {
+            const success = navigator.sendBeacon(
+              '/prod-api/position/display/displayLogOut?displayType=collaborativeScreen&token=' +
+                encodeURIComponent(token),
+              JSON.stringify({ displayType: 'collaborativeScreen', displayToken })
+            )
+            if (!success) {
+              throw new Error('sendBeacon 请求发送失败')
+            }
+          } else {
+            // 最后备用方案：同步 XHR
+            const xhr = new XMLHttpRequest()
+            xhr.open('POST', '/prod-api/position/display/displayLogOut?displayType=collaborativeScreen', false)
+            xhr.setRequestHeader('Authorization', token)
+            xhr.setRequestHeader('Content-Type', 'application/json')
+            xhr.send(JSON.stringify({ displayType: 'collaborativeScreen', displayToken }))
+          }
+        } catch (e) {
+          console.error('注销请求发送失败:', e)
+        }
+      }
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    initialize()
     window.addEventListener('resize', listenResize)
-
-    // setTimeout(() => {
-    //     setShrink({
-    //         left: true,
-    //         right: true,
-    //         bottom: true
-    //     })
-    // }, 2000)
-
     return () => {
       clearInterval(intervalRef.current.timeInterval!)
       clearInterval(intervalRef.current!.loadAtsStatus!)
@@ -427,6 +553,14 @@ const Monitoring: React.FC<Props> = (props) => {
       clearInterval(intervalRef.current!.loadStationStatus!)
       clearInterval(intervalRef.current!.loadEarlyWarning!)
       window.removeEventListener('resize', listenResize)
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      // 组件卸载时也调用注销 API
+      const displayToken = appStore.displayToken
+      if (displayToken) {
+        api.deleteDisplayLogOut().catch((error) => {
+          console.error('组件卸载时注销显示令牌失败:', error)
+        })
+      }
     }
   }, [])
 

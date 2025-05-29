@@ -117,6 +117,31 @@ const LoginForm: FC = () => {
         })
     })
   }
+  const getDisplayAuth = () => {
+    return new Promise((resolve) => {
+      api
+        .getDisplayAuth({ data: { displayType: 'collaborativeScreen' } })
+        .then((res) => {
+          if (res.code === 200) {
+            if (res.data.token !== 'Denied') {
+              let displayToken = res.data.token
+              resolve(displayToken)
+            } else {
+              resolve('')
+            }
+          }
+          resolve('')
+        })
+        .catch(() => {
+          resolve('')
+        })
+    })
+  }
+  const deleteDisplayLogOut = () => {
+    api.deleteDisplayLogOut().then((res) => {
+      console.log(res)
+    })
+  }
 
   /**
    * 表单验证成功回调
@@ -126,7 +151,6 @@ const LoginForm: FC = () => {
     // Storage.set(storageEnum.PERMISSIONLINELIST, ['1', '5', '10', '18']);
     // appStore.setToken('HHLKHKHKLHLKJHKHKHLK', false);
     // navigate({ pathname: '/monitoring' }, { replace: true });
-
     api
       .postLogin({
         username: loginFormData.username,
@@ -136,15 +160,21 @@ const LoginForm: FC = () => {
       })
       .then(async (res) => {
         if (res.code === 200) {
-          console.log(res.data)
           const { access_token } = res.data
           appStore.setToken(access_token)
           await loadUserLinePermission()
+          //   let canjump: any = await getDisplayAuth()
+          //   console.log(canjump)
+          //   if (canjump) {
+          //     canjump && appStore.setDisplayToken(canjump)
           const userInfo: any = await loadUserInfo()
           Storage.set(storageEnum.USERINFO, userInfo)
           let lineCode: any = userInfo?.user?.lastLoginLineCode
           lineCode && lineCode != 'all' ? appStore.updateAppLineCode(lineCode) : appStore.updateAppLineCode('10')
           navigate({ pathname: '/monitoring' }, { replace: true })
+          //   } else {
+          //     return
+          //   }
         }
       })
       .finally(() => {
@@ -218,6 +248,9 @@ const LoginForm: FC = () => {
           </Button>
         </Form.Item>
       </Form>
+      {/* <Button onClick={deleteDisplayLogOut} className="login-page-form_button">
+        清除登录信息
+      </Button> */}
     </div>
   )
 }

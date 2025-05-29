@@ -1,12 +1,38 @@
 import { useRequest, IRequestParmas, IBlobParams } from '@/service/http'
 import { getLastSelectedLineCode } from '@/pages/monitoring/component/LineSelect/lineConfig'
-
+import appStore from '@/store/appStore'
 /** 默认配置 */
 const getDefaultParams = () => ({
   lineCode: getLastSelectedLineCode(),
 })
 
 export const api = {
+  getDisplayAuth: (params: Partial<IRequestParmas> = {}) => {
+    const data = params.data || {}
+    Object.assign(params, {
+      url: `/prod-api/position/display/getDisplayAuth`,
+      method: 'GET',
+      data: {
+        ...data,
+      },
+    })
+    return useRequest(params)
+  },
+  /** 注销显示令牌 */
+  deleteDisplayLogOut: (params: Partial<IRequestParmas> = {}) => {
+    Object.assign(params, {
+      url: `/prod-api/position/display/displayLogOut`,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain',
+      },
+      data: JSON.stringify({
+        displayType: 'collaborativeScreen',
+        displayToken: appStore.displayToken, // 添加 displayToken
+      }),
+    })
+    return useRequest(params)
+  },
   getFiveDimensionsChart: (params: Partial<IRequestParmas> = {}) => {
     const data = params.data || {}
     Object.assign(params, {
@@ -523,6 +549,8 @@ export const lineApi = {
       method: 'GET',
       data: {
         line: getDefaultParams().lineCode,
+        token: appStore.displayToken,
+        displayType: 'collaborativeScreen',
       },
       // config: {
       //     isIntactUrl: true
