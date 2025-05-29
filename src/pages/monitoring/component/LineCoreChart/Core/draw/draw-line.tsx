@@ -1144,13 +1144,22 @@ export class D3DrawLine {
           .attr('style', 'cursor: pointer')
 
         /** 列车头上半圆内容 */
-        const useTrainText =
-          train.trainOtherInfo[
-            Storage.get(storageEnum.LINETRAINNUMSHOW) == 'management_level_display'
-              ? 'driver_act'
-              : Storage.get(storageEnum.LINETRAINNUMSHOW)
-          ]
-        // const useTrainText = train.trainOtherInfo[Storage.get(storageEnum.LINETRAINNUMSHOW) || 'train_num_act'];
+        const allowedKeys = ['management_level_display', 'train_num_act', 'train_number'];
+
+        // 兜底
+        let displayKey = Storage.get(storageEnum.LINETRAINNUMSHOW);
+
+        // 如果配置值是 management_level_display，则使用 driver_act 作为 key
+        if (displayKey === 'management_level_display') {
+          displayKey = 'driver_act';
+        }
+
+        if (!['driver_act', ...allowedKeys].includes(displayKey)) {
+          displayKey = 'train_number';
+        }
+
+        const useTrainText = train.trainOtherInfo?.[displayKey] ?? '--';
+
 
         switch (trainViewType) {
           case 0:
