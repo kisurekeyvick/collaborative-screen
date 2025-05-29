@@ -1586,6 +1586,18 @@ export class D3DrawLine {
             } else {
               /**添加线段起点 */
               const route = this.routeList?.find((item) => item.edgeId === edgeIds[0])
+              if (!route) {
+                debugger
+                console.error(`⚠️列车[${trainId}]严重错误，未找到edgeId=${edgeIds[0]}对应的路段`)
+                /** 结束动画 */
+                svgTrainGroup.timeline().finish()
+                // 删除动画列表中符合的列车
+                this.animateList = this.animateList.filter((item) => !(item.trainId === trainId))
+                const train_item = trainInfoGroup.select(`#${trainId}`)
+                train_item.remove()
+                console.error(`⚠️列车[${trainId}] 严重错误，已移除！`)
+                return
+              }
               const { x1, y1, x2, y2 } = route
               console.log(`6、${trainId}route:x1:${x1},y1:${y1},x2:${x2},y2:${y2}`)
 
