@@ -7,6 +7,18 @@ const getDefaultParams = () => ({
 })
 
 export const api = {
+  getDisplayHeartBeat: (params: Partial<IRequestParmas> = {}) => {
+    const data = params.data || {}
+    Object.assign(params, {
+      url: `/prod-api/position/display/displayHeartBeat`,
+      method: 'GET',
+      data: {
+        token: appStore.displayToken,
+        displayType: 'collaborativeScreen',
+      },
+    })
+    return useRequest(params)
+  },
   getDisplayAuth: (params: Partial<IRequestParmas> = {}) => {
     const data = params.data || {}
     Object.assign(params, {
@@ -549,8 +561,6 @@ export const lineApi = {
       method: 'GET',
       data: {
         line: getDefaultParams().lineCode,
-        token: appStore.displayToken,
-        displayType: 'collaborativeScreen',
       },
       // config: {
       //     isIntactUrl: true

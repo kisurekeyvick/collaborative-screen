@@ -66,27 +66,21 @@ export const loadVehicleStatus = async () => {
   let data: any = {
     result: [],
   }
-
   try {
-    data = await lineApi.loadVehicleStatus({
-      line: lineStore.lineCode,
-    })
-    console.log(data, 'data')
-
-    if (data.code == 301) {
-      // 断网情况处理 - 显示提示信息
-
-      Modal.error({
-        title: '网络连接中断',
-        content: '网络连接已断开，请检查您的网络连接并刷新页面。',
-        okText: '刷新页面',
-        centered: true,
-        onOk: () => {
-          window.location.reload()
-        },
-      })
-      // 可选：设置一个全局标志，避免多个请求同时弹出多个提示
+    // 先检查网络连接状态
+    const heartbeatResponse = await api.getDisplayHeartBeat()
+    if (heartbeatResponse.code === 301) {
       if (!window['__NETWORK_ERROR_SHOWN__']) {
+        Modal.error({
+          title: '网络连接中断',
+          content: '网络连接已断开，请检查您的网络连接并刷新页面。',
+          okText: '刷新页面',
+          centered: true,
+          onOk: () => {
+            window.location.reload()
+          },
+        })
+
         window['__NETWORK_ERROR_SHOWN__'] = true
 
         // 30秒后重置标志，允许再次显示提示
@@ -96,6 +90,10 @@ export const loadVehicleStatus = async () => {
       }
       return // 中断后续处理
     }
+    // 网络正常，继续加载车辆状态
+    data = await lineApi.loadVehicleStatus({
+      line: lineStore.lineCode,
+    })
     const newDriverList = data.data.result.map((item: any) => {
       const value = JSON.parse(item)
       value['key'] = value['driver_act_code']

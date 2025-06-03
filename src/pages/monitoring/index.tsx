@@ -382,7 +382,7 @@ const Monitoring: React.FC<Props> = (props) => {
         setTimeout(() => {
           appStore.appLogOut()
           navigate({ pathname: '/' }, { replace: true })
-        }, 1000)
+        }, 500)
       },
       onCancel() {},
     })
@@ -412,11 +412,13 @@ const Monitoring: React.FC<Props> = (props) => {
         appStore.setDisplayToken('Denied')
         // 获取当前环境的 baseURL
         const baseUrl = window.location.origin // 获取当前域名和端口
-        Modal.warning({
+
+        // 创建一个倒计时的Modal
+        const countdownModal = Modal.warning({
           title: '授权提示',
           content: (
             <div style={{ fontSize: '20px', textAlign: 'center', margin: '20px 0' }}>
-              已有打开的协同中心，页面将在3秒后关闭
+              已有打开的协同中心，页面将在<span style={{ fontWeight: 'bold', color: '#ff4d4f' }}>3</span>秒后关闭
             </div>
           ),
           centered: true,
@@ -425,16 +427,34 @@ const Monitoring: React.FC<Props> = (props) => {
           footer: null,
           width: 500,
         })
-        // 设置3秒后销毁页面
-        setTimeout(() => {
-          console.log('3秒后自动关闭页面')
-          // 尝试关闭窗口
-          window.close()
-          // 如果 window.close() 失败，则重定向到当前环境的baseURL
-          setTimeout(() => {
-            window.location.href = baseUrl
-          }, 100)
-        }, 3000)
+
+        // 倒计时逻辑
+        let countdown = 3
+        const timer = setInterval(() => {
+          countdown -= 1
+          if (countdown <= 0) {
+            clearInterval(timer)
+            // 关闭Modal
+            countdownModal.destroy()
+            // 尝试关闭窗口
+            window.close()
+            // 如果 window.close() 失败，则重定向到当前环境的baseURL
+            setTimeout(() => {
+              window.location.href = baseUrl
+            }, 100)
+          } else {
+            // 更新Modal内容
+            countdownModal.update({
+              content: (
+                <div style={{ fontSize: '20px', textAlign: 'center', margin: '20px 0' }}>
+                  已有打开的协同中心，页面将在<span style={{ fontWeight: 'bold', color: '#ff4d4f' }}>{countdown}</span>
+                  秒后关闭
+                </div>
+              ),
+            })
+          }
+        }, 1000)
+
         // 直接返回拒绝状态，不再执行后续代码
         return { authStatus: 'denied' }
       }
@@ -540,7 +560,6 @@ const Monitoring: React.FC<Props> = (props) => {
         }
       }
     }
-
     window.addEventListener('beforeunload', handleBeforeUnload)
     initialize()
     window.addEventListener('resize', listenResize)
