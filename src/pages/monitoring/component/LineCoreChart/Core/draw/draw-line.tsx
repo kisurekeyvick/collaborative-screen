@@ -1819,7 +1819,7 @@ export class D3DrawLine {
               if (!route) {
                 debugger;
                 console.error(
-                  `⚠️列车[${trainId}]严重错误，未找到edgeId=${edgeIds[0]}对应的路段`
+                  `⚠️列车[${trainId}]严重错误，未找到edgeId${edgeIds}对应的路段`
                 );
                 /** 结束动画 */
                 svgTrainGroup.timeline().finish();
