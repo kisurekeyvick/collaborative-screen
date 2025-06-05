@@ -172,9 +172,9 @@ const Core: FC<IProps> = (props: IProps) => {
     const trainNumShow = Storage.get(storageEnum.LINETRAINNUMSHOW) == 'management_level_display'
         ? 'driver_act'
         : Storage.get(storageEnum.LINETRAINNUMSHOW);
-    
+
     return buildTrainGroupData({
-      data: newTrainStatusList,
+      trainStatusList: newTrainStatusList,
       trainNumShow,
       trianIconType: settingStore.lineSetting.trainNumType!,
       troubleTrainColor: lineStore.troubleTrainColor

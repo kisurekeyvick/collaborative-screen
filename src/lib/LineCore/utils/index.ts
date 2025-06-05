@@ -42,21 +42,21 @@ export const buildTrainStatusList = ({
  * @returns 
  */
 export const buildTrainGroupData = ({
-    data,
+    trainStatusList,
     trainNumShow,
     trianIconType,
     troubleTrainColor
 }: {
-    data: any
+    trainStatusList: any[]
     trainNumShow: string
     trianIconType: any
     troubleTrainColor: any
 }) => {
-    if (data.trainStatusList.length === 0) {
+    if (trainStatusList.length === 0) {
       return [];
     }
 
-    return data.trainStatusList.map((train: any) => {
+    return trainStatusList.map((train: any) => {
       /**
        * direction
        * 0 上行 在下面 Y轴【偏小】的那个
