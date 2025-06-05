@@ -287,7 +287,7 @@ const Monitoring: React.FC<Props> = (props) => {
    * @desc 定时器中初次加载的数据
    */
   const loadFirstRenderData = async () => {
-    if (appStore.displayToken === 'Denied') {
+    if (appStore.isDenied()) {
       console.log('授权已被拒绝，跳过数据加载')
       return
     }
@@ -320,7 +320,7 @@ const Monitoring: React.FC<Props> = (props) => {
    * @desc 加载定时数据
    */
   const loadIntervalData = () => {
-    if (appStore.displayToken === 'Denied') {
+    if (appStore.isDenied()) {
       console.log('授权已被拒绝，跳过定时器设置')
       return
     }
@@ -387,6 +387,8 @@ const Monitoring: React.FC<Props> = (props) => {
       onCancel() {},
     })
   }
+  // 创建一个倒计时的Modal
+
   const initializeAuth = async () => {
     try {
       setIsAuthLoading(true)
@@ -401,36 +403,51 @@ const Monitoring: React.FC<Props> = (props) => {
         // 页面刷新时，先注销显示令牌再获取新的授权
         await api.deleteDisplayLogOut()
         console.log('成功注销之前的显示令牌')
-        authResponse = await api.getDisplayAuth({ data: { displayType: 'collaborativeScreen' } })
+        authResponse = await api.getDisplayAuth()
       } else {
         // 首次加载时，直接获取授权
-        authResponse = await api.getDisplayAuth({ data: { displayType: 'collaborativeScreen' } })
+        authResponse = await api.getDisplayAuth()
         console.log('首次加载：获取显示授权成功', authResponse)
       }
       if (authResponse?.data?.token === 'Denied') {
-        // 设置授权状态为拒绝，这将阻止后续API调用
-        appStore.setDisplayToken('Denied')
+        appStore.setAuthStatus('Denied')
         // 获取当前环境的 baseURL
         const baseUrl = window.location.origin // 获取当前域名和端口
+        // 倒计时逻辑 - 提前声明timer变量
+        let countdown = 5
+        let timer: NodeJS.Timeout
 
         // 创建一个倒计时的Modal
         const countdownModal = Modal.warning({
           title: '授权提示',
           content: (
             <div style={{ fontSize: '20px', textAlign: 'center', margin: '20px 0' }}>
-              已有打开的协同中心，页面将在<span style={{ fontWeight: 'bold', color: '#ff4d4f' }}>3</span>秒后关闭
+              已有打开的协同中心，页面将在<span style={{ fontWeight: 'bold', color: '#ff4d4f' }}>{countdown}</span>
+              秒后关闭
             </div>
           ),
           centered: true,
           maskClosable: false,
           closable: false,
-          footer: null,
+          footer: (
+            <div style={{ textAlign: 'center' }}>
+              <Button
+                type="primary"
+                danger
+                onClick={() => {
+                  clearInterval(timer) // 清除倒计时
+                  countdownModal.destroy() // 关闭modal
+                  window.location.reload() // 刷新页面
+                }}>
+                强制刷新
+              </Button>
+            </div>
+          ),
           width: 500,
         })
 
-        // 倒计时逻辑
-        let countdown = 3
-        const timer = setInterval(() => {
+        // 开始倒计时
+        timer = setInterval(() => {
           countdown -= 1
           if (countdown <= 0) {
             clearInterval(timer)
@@ -458,7 +475,8 @@ const Monitoring: React.FC<Props> = (props) => {
         // 直接返回拒绝状态，不再执行后续代码
         return { authStatus: 'denied' }
       }
-      // 如果需要，可以将token存到store中
+      // 授权成功
+      appStore.setAuthStatus(null)
       if (authResponse?.data?.token) {
         appStore.setDisplayToken(authResponse.data.token)
       }

@@ -2,9 +2,9 @@
  * @Author: 问治瑄 wikxuan@163.com
  * @Date: 2025-02-05 11:08:38
  * @LastEditors: 问治瑄 wikxuan@163.com
- * @LastEditTime: 2025-05-27 09:56:10
+ * @LastEditTime: 2025-06-04 18:20:54
  * @FilePath: /collaborative-screen/src/service/enum/storageEnum.ts
- * @Description: DISPLAY_TOKEN
+ * @Description: COLLABORATIVE_TOKEN
  *
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved.
  */
@@ -36,7 +36,8 @@ export enum storageEnum {
   InfoPublicNotice = 'COLLABORATIVE_CENTER_INFOPUBLICNOTICE',
   /** 警告与发布信息 */
   InfoWarningPublish = 'COLLABORATIVE_CENTER_INFOWARNINGPUBLISH',
-  DISPLAY_TOKEN = 'DISPLAY_TOKEN',
+  COLLABORATIVE_TOKEN = 'COLLABORATIVE_TOKEN',
+  COLLABORATIVE_STATUS = 'COLLABORATIVE_STATUS',
 }
 
 export enum storageEnumDefaultValue {
