@@ -163,10 +163,6 @@ const LoginForm: FC = () => {
           const { access_token } = res.data
           appStore.setToken(access_token)
           await loadUserLinePermission()
-          //   let canjump: any = await getDisplayAuth()
-          //   console.log(canjump)
-          //   if (canjump) {
-          //     canjump && appStore.setDisplayToken(canjump)
           const userInfo: any = await loadUserInfo()
           Storage.set(storageEnum.USERINFO, userInfo)
           let lineCode: any = userInfo?.user?.lastLoginLineCode

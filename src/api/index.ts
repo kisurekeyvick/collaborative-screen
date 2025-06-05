@@ -20,13 +20,9 @@ export const api = {
     return useRequest(params)
   },
   getDisplayAuth: (params: Partial<IRequestParmas> = {}) => {
-    const data = params.data || {}
     Object.assign(params, {
-      url: `/prod-api/position/display/getDisplayAuth`,
+      url: `/prod-api/position/display/getDisplayAuth?displayType=collaborativeScreen`,
       method: 'GET',
-      data: {
-        ...data,
-      },
     })
     return useRequest(params)
   },

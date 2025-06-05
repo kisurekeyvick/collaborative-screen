@@ -6,6 +6,7 @@ import { storageEnum } from '@/service/enum/storageEnum';
 import { D3DrawLine, EventEmitEnum } from '@/lib/LineCore/index';
 import { buildTrainStatusList, buildTrainGroupData } from '@/lib/LineCore/utils/index';
 import { enumTheme } from '@/pages/monitoring/component/LineSetting/config'
+import { ProjectModeEnum } from '@/lib/LineCore/type/index';
 
 import settingStore from '@/store/settingStore';
 import lineStore from '@/store/lineStore';
@@ -211,7 +212,8 @@ const Core: FC<IProps> = (props: IProps) => {
       /** 绘制站台 */
       svgGroupRef.current.drawStationsGroup();
       /** 更新列车移动 */
-      trainGroupData.length > 0 && svgGroupRef.current.drawTrainsGroup(trainGroupData)
+      const displayKey = Storage.get(storageEnum.LINETRAINNUMSHOW)
+      trainGroupData.length > 0 && svgGroupRef.current.drawTrainsGroup(trainGroupData, { displayKey })
     }
   }, [props.trainStatusList, lineStore.lineBasicData]);
 
@@ -257,7 +259,8 @@ const Core: FC<IProps> = (props: IProps) => {
       circleList,
       yardList,
       textList,
-      enumTheme
+      enumTheme,
+      mode: ProjectModeEnum.COLLABORATIVECENTER
     });
     /** 缓存svgInstance实例 */
     svgGroupRef.current = svgInstance;

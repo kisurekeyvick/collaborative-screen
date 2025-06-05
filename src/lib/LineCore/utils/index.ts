@@ -8,47 +8,31 @@ export const buildTrainStatusList = ({
     trainStatusList, stationRouteRelationList
 }: any) => {
     return [...trainStatusList]
-    .map((train) => {
-      /**
-       * recent_point   上一站
-       * destination    目的地站
-       */
-      const { recent_point, destination } = train;
-      
-      // 检查 recent_point 和 destination 是否存在
-      if (!recent_point || !destination) {
-        console.error(
-          `数据错误, 缺少 recent_point 或 destination`,
+      .map((train) => {
+        const { recent_point, destination } = train;
+        if (!recent_point || !destination) {
+          console.error(`数据错误, 缺少 recent_point 或 destination`);
+          console.error('本条train数据:', train);
+          return null;
+        }
+        const target = stationRouteRelationList.find(
+          (item: any) =>
+            item.startPlatformCode === recent_point &&
+            item.endPlatformCode === destination,
         );
-        console.error('本条train数据:', train);
-        return null; // 返回 null，过滤掉此train数据
-      }
-
-      /** 关系表中筛选符合条件的路径数据 */
-      const target = stationRouteRelationList.find(
-        (item: any) =>
-          item.startPlatformCode === recent_point &&
-          item.endPlatformCode === destination,
-      );
-      
-      /**
-       * 数据存在问题需要报警
-       */
-      if (!target) {
-        console.error(
-          `数据错误,没有destination为${train.destination}且recent_point为${train.recent_point}的数据`,
-        );
-        console.error('此时的train数据:', train);
+        if (!target) {
+          console.error(
+            `数据错误,没有destination为${train.destination}且recent_point为${train.recent_point}的数据`,
+          );
+          console.error('此时的train数据:', train);
+          return null;
+        }
+        train['relation'] = { ...target };
+        train['routeEdgeList'] = target ? target.routeEdgeList : [];
+        train['estimateTime'] = target?.['estimateTime'];
         return train;
-      }
-
-      /** 获取到要经过的路线表 */
-      train['relation'] = { ...target };
-      train['routeEdgeList'] = target ? target.routeEdgeList : [];
-      train['estimateTime'] = target?.['estimateTime'];
-      return train;
-    })
-    .filter((i) => i)
+      })
+      .filter(i => i !== null);
 }
 
 /**
