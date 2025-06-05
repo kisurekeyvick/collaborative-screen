@@ -2,7 +2,11 @@ import React, { FC, useEffect, useState, useMemo, useRef } from 'react';
 import { cloneDeep, isEqual } from 'lodash';
 import { Storage } from '@/utils/storage';
 import { storageEnum } from '@/service/enum/storageEnum';
-import { D3DrawLine, EventEmitEnum } from '@/pages/monitoring/component/LineCoreChart/Core/draw';
+// import { D3DrawLine, EventEmitEnum } from '@/pages/monitoring/component/LineCoreChart/Core/draw';
+import { D3DrawLine, EventEmitEnum } from '@/lib/LineCore/index';
+import { buildTrainStatusList, buildTrainGroupData } from '@/lib/LineCore/utils/index';
+import { enumTheme } from '@/pages/monitoring/component/LineSetting/config'
+
 import settingStore from '@/store/settingStore';
 import lineStore from '@/store/lineStore';
 import type { IVehicleStatus, IRouteEdgesJson, IYardDriverStatus } from '@/store/lineStore';
@@ -26,80 +30,6 @@ const Core: FC<IProps> = (props: IProps) => {
 
   /** 存储的绘制数据(来自接口) */
   const circleListRef = useRef<any[]>([]);
-  const stationLineList = useRef<any[]>([]);
-
-  /**
-   * @function
-   * @desc 整理生成列车svg所需要的数据
-   * @param trainStatusList
-   */
-  const formatTrainGroupData = (data: Pick<IProps, 'trainStatusList'>) => {
-    if (data.trainStatusList.length === 0) {
-      return [];
-    }
-
-    return data.trainStatusList.map((train) => {
-      /**
-       * direction
-       * 0 上行 在下面 Y轴【偏小】的那个
-       * 1 下行 在上面 Y轴【偏大】的那个
-       *
-       * driver_act     司机
-       * train_num_act  列车号
-       */
-      const {
-        direction,
-        driver_act,
-        train_num_act,
-        train_number,
-        depart_time: departTime,
-        estimateTime,
-        routeEdgeList,
-        in_station,
-        relation,
-        in_trouble,
-      } = train;
-      const timeAlready = Date.now() - departTime;
-      const timeEstimateTime = estimateTime * 1000;
-
-      const trainNumShow = Storage.get(storageEnum.LINETRAINNUMSHOW) == 'management_level_display'
-                            ? 'driver_act'
-                            : Storage.get(storageEnum.LINETRAINNUMSHOW);
-      const trianIconType = settingStore.lineSetting.trainNumType!;//Storage.get(storageEnum.LINETRAINICONTYPE);
-
-      return {
-        /** 上行/下行 */
-        direction,
-        trainId: `g-${train_num_act}`,
-        /** 进过的路线 */
-        routeEdgeList: routeEdgeList || [],
-        /** 是否在站点中 */
-        inStation: in_station,
-        /** 触发还剩下多少时间 */
-        timeAlready,
-        /** 要求多少时间 */
-        timeEstimateTime,
-        estimateTime,
-        userName: {
-          text: driver_act,
-        },
-        trainInfo: {
-          text: train[trainNumShow],
-          fillColor: in_trouble ? lineStore.troubleTrainColor || '#fff' : '#fff',
-          inTrouble: in_trouble,
-          trainIconType: trianIconType || 'circleTrain',
-        },
-        /** 附加的额外信息 */
-        trainOtherInfo: {
-          ...train,
-        },
-        /** 关联信息 */
-        relationInfo: {
-          ...relation,
-        },
-      };
-    });
-  };
 
   useEffect(() => {
     if (svgGroupRef.current) {
@@ -205,9 +135,8 @@ const Core: FC<IProps> = (props: IProps) => {
   const refreshChart = (payload: any) => {
     const {
       circleList, routeList,
-      stationList, stationNameList,
-      yardList, maskList,
-      spZoneList, textList,
+      yardList,
+      textList,
     } = payload;
 
     /** 缓存circleList */
@@ -215,8 +144,8 @@ const Core: FC<IProps> = (props: IProps) => {
 
     /** 执行渲染路线图 */
     renderMetro({
-      circleList, routeList, stationList, stationNameList,
-      yardList, maskList, spZoneList, textList,
+      circleList, routeList,
+      yardList, textList,
     });
   }
 
@@ -231,83 +160,59 @@ const Core: FC<IProps> = (props: IProps) => {
   //   svgGroup && svgGroup.drawStationsGroup();
   // }, [props.earlyWarnList])
 
+  /**
+   * @function
+   * @desc 整理生成列车svg所需要的数据
+   * @param newTrainStatusList 
+   * @returns 
+   */
+  const getTrainGroupData = (newTrainStatusList: any) => {
+    const trainNumShow = Storage.get(storageEnum.LINETRAINNUMSHOW) == 'management_level_display'
+        ? 'driver_act'
+        : Storage.get(storageEnum.LINETRAINNUMSHOW);
+    
+    return buildTrainGroupData({
+      data: newTrainStatusList,
+      trainNumShow,
+      trianIconType: settingStore.lineSetting.trainNumType!,
+      troubleTrainColor: lineStore.troubleTrainColor
+    });
+  }
+
   useEffect(() => {
     /** 关系表 */
     const { trainStatusList, stationRouteRelationList = [] } = props;
-    // console.log('trainStatusList', trainStatusList);
-    // console.log(`
-    //   关系表：${stationRouteRelationList}
-    //   ---------
-    //   实时更新的运动数据：${trainStatusList}
-    // `);
-
     if (stationRouteRelationList.length === 0) {
       console.error('数据严重异常stationRouteRelationList为空!!');
       return;
     }
 
-    /** 为正在工作中的人员添加路径信息和时间信息 */
-    const newTrainStatusList = [...trainStatusList]
-      .map((train) => {
-        /**
-         * recent_point   上一站
-         * destination    目的地站
-         */
-        const { recent_point, destination } = train;
-        
-        // 检查 recent_point 和 destination 是否存在
-        if (!recent_point || !destination) {
-          console.error(
-            `数据错误, 缺少 recent_point 或 destination`,
-          );
-          console.error('本条train数据:', train);
-          return null; // 返回 null，过滤掉此train数据
-        }
+    /** 
+     * @desc 为正在工作中的人员添加路径信息和时间信息
+     */
+    const newTrainStatusList = buildTrainStatusList({
+      trainStatusList, stationRouteRelationList
+    });
 
-        /** 关系表中筛选符合条件的路径数据 */
-        const target = stationRouteRelationList.find(
-          (item) =>
-            item.startPlatformCode === recent_point &&
-            item.endPlatformCode === destination,
-        );
-        
-        /**
-         * 数据存在问题需要报警
-         */
-        if (!target) {
-          console.error(
-            `数据错误,没有destination为${train.destination}且recent_point为${train.recent_point}的数据`,
-          );
-          console.error('此时的train数据:', train);
-          return train;
-        }
-
-        /** 获取到要经过的路线表 */
-        train['relation'] = { ...target };
-        train['routeEdgeList'] = target ? target.routeEdgeList : [];
-        train['estimateTime'] = target?.['estimateTime'];
-        return train;
-      })
-      .filter((i) => i);
-
-    // console.log('vehicleStatus:newTrainStatusList', newTrainStatusList);
     if (newTrainStatusList.length === 0) {
       console.warn(
         `缺少数据,请检查数据库数据，当前接口：prod-api/position/display/vehicleStatus  返回的数据为：`,
         JSON.stringify(trainStatusList),
       );
     }
-    /** 整理生成列车svg所需要的数据 */
-    const trainGroupData: any[] = formatTrainGroupData({
-      trainStatusList: newTrainStatusList,
-    });
+
+    /** 
+     * @desc 整理生成列车svg所需要的数据
+     */
+    const trainGroupData = getTrainGroupData(newTrainStatusList);
     setTrainGroupData(trainGroupData);
-    //
-    // svgGroup && svgGroup.drawStationsGroup();
-    /** 绘制站台 */
-    svgGroupRef.current && svgGroupRef.current.drawStationsGroup();
-    /** 更新列车移动 */
-    svgGroupRef.current && trainGroupData.length > 0 && svgGroupRef.current.drawTrainsGroup(trainGroupData);
+
+    if (svgGroupRef.current) {
+      /** 绘制站台 */
+      svgGroupRef.current.drawStationsGroup();
+      /** 更新列车移动 */
+      trainGroupData.length > 0 && svgGroupRef.current.drawTrainsGroup(trainGroupData)
+    }
   }, [props.trainStatusList, lineStore.lineBasicData]);
 
   /**
@@ -333,17 +238,12 @@ const Core: FC<IProps> = (props: IProps) => {
    */
   const renderMetro = ({
     circleList, routeList,
-    stationList, stationNameList,
-    yardList, maskList,
-    spZoneList, textList,
+    yardList,
+    textList,
   }: {
     circleList: any[];
     routeList: any[];
-    stationList: any[];
-    stationNameList: any[];
     yardList: any[];
-    maskList: any[];
-    spZoneList: any[];
     textList: any[];
   }) => {
     if (svgGroupRef.current) {
@@ -354,14 +254,10 @@ const Core: FC<IProps> = (props: IProps) => {
     const svgInstance = new D3DrawLine({
       svgId: '#metro-svg',
       routeList,
-      stationList,
       circleList,
-      stationNameList,
-      stationLineList: stationLineList.current,
       yardList,
-      maskList,
-      spZoneList,
       textList,
+      enumTheme
     });
     /** 缓存svgInstance实例 */
     svgGroupRef.current = svgInstance;
