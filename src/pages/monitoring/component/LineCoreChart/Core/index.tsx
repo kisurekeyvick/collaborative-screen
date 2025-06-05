@@ -10,6 +10,7 @@ import { ProjectModeEnum } from '@/lib/LineCore/type/index';
 
 import settingStore from '@/store/settingStore';
 import lineStore from '@/store/lineStore';
+import appStore from '@/store/appStore'
 import type { IVehicleStatus, IRouteEdgesJson, IYardDriverStatus } from '@/store/lineStore';
 import { lineActionEnum } from '@/service/enum/lineActionEnum';
 import { observer } from 'mobx-react-lite';
@@ -234,6 +235,14 @@ const Core: FC<IProps> = (props: IProps) => {
     });
   };
 
+  const getStore = () => {
+      return {
+        appStore,
+        settingStore,
+        lineStore
+      }
+  }
+
   /**
    * @function
    * @desc 渲染地铁路线
@@ -260,7 +269,8 @@ const Core: FC<IProps> = (props: IProps) => {
       yardList,
       textList,
       enumTheme,
-      mode: ProjectModeEnum.COLLABORATIVECENTER
+      mode: ProjectModeEnum.COLLABORATIVECENTER,
+      getStore
     });
     /** 缓存svgInstance实例 */
     svgGroupRef.current = svgInstance;

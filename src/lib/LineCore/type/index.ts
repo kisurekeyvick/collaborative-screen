@@ -12,3 +12,11 @@ export const enum ProjectModeEnum {
    'COLLABORATIVECENTER' = 'COLLABORATIVE_CENTER',
    'SMARTCREWSERVICE' = 'SMARTCREW_SERVICE'
 }
+
+export interface IGetStore {
+    (): {
+        appStore?: any
+        settingStore?: any
+        lineStore?: any
+    }
+}

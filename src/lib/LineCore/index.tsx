@@ -12,12 +12,7 @@ import {
   buildEarlyWarnIcon,
 } from './config'
 import EventEmitter from './utils/eventEmitter'
-import { IStationStatus, ProjectModeEnum } from './type/index';
-
-/** 等待修改的 */
-import appStore from '@/store/appStore'
-import settingStore from '@/store/settingStore'
-import lineStore from '@/store/lineStore'
+import { IStationStatus, ProjectModeEnum, IGetStore} from './type/index';
 
 export interface IDrawLine {
   svgId: string
@@ -27,6 +22,7 @@ export interface IDrawLine {
   textList: Array<any>
   enumTheme: any
   mode: ProjectModeEnum
+  getStore: IGetStore
 }
 
 export interface IOuterPayload {
@@ -114,6 +110,8 @@ export class D3DrawLine {
   }
   eventEmit: EventEmitter
 
+  getStore: IGetStore
+
   constructor({
     svgId,
     routeList,
@@ -122,6 +120,7 @@ export class D3DrawLine {
     textList,
     enumTheme,
     mode,
+    getStore
   }: IDrawLine) {
     /** 事件订阅 */
     this.eventEmit = new EventEmitter()
@@ -139,7 +138,7 @@ export class D3DrawLine {
     this.enumTheme = enumTheme;
     /** 项目应用 */
     this.prjectMode = mode || ProjectModeEnum.COLLABORATIVECENTER
-
+    this.getStore = getStore;
     /** 地铁group */
     d3.select(`#metroGroup`).remove();
     this.metroGroup = this.svgRoot.append('g').attr('id', 'metroGroup');
@@ -345,6 +344,7 @@ export class D3DrawLine {
 
     /** svgBgGroup */
     const svgBgGroup = SVG('#svgBgGroup')
+    const { appStore, lineStore } = this.getStore();
     const theme = '_' + (appStore.lineTheme.themeType || this.enumTheme.default)
     /** reading svg backgroud in suitable theme */
     const svgValue = './line/lineSVG_' + lineStore.lineCode + theme + '.svg'
@@ -440,6 +440,7 @@ export class D3DrawLine {
     const stationPathGroup = SVG('#' + 'stationsGroup');
     // stationPathGroup.clear();
 
+    const lineStore = this.getStore().lineStore;
     const stationStatusList = cloneDeep(lineStore.stationStatusList);
 
     /** 依次渲染站台 */
@@ -624,6 +625,7 @@ export class D3DrawLine {
 
       //喇叭赋能
       speakerGroup.on('click', () => {
+        const lineStore = this.getStore().lineStore;
         const real_station = lineStore.stationStatusList.find(
           (station) => station.platform === platform_svg_id
         );
@@ -744,6 +746,7 @@ export class D3DrawLine {
       platformGroup.add(passengerFlowGroup);
 
       // 绘制在岗人数
+      const appStore = this.getStore().appStore;
       const staffGroup = SVG()
         .group()
         .id(platform_svg_id + '_staff_Group');
@@ -1207,6 +1210,7 @@ export class D3DrawLine {
     }
 
     /** 获取setting中列车头视图样式 */
+    const settingStore = this.getStore().settingStore;
     const trainViewType = settingStore.lineSetting.trainNumType!; // Storage.get(storageEnum.LINETRAINICONTYPE);
     /** 获取setting中timeout */
     const trainTimeout = settingStore.lineSetting.timeout!; // Storage.get(storageEnum.TRAINTIMEOUT) || env.defaultTrainTimeout;
@@ -1428,6 +1432,7 @@ export class D3DrawLine {
               const trainTroubleIcon = buildTrainTroubleIcon();
               trainTroubleIcon.on('click', () => {
                 /** 展示ios信息 */
+                const lineStore = this.getStore().lineStore;
                 lineStore.setShowTrainIOSInfo({
                   show: true,
                   payload: {
@@ -1567,6 +1572,7 @@ export class D3DrawLine {
               const trainTroubleIcon = buildTrainTroubleIcon();
               trainTroubleIcon.on('click', () => {
                 /** 展示ios信息 */
+                const lineStore = this.getStore().lineStore;
                 lineStore.setShowTrainIOSInfo({
                   show: true,
                   payload: {
@@ -2129,6 +2135,7 @@ export class D3DrawLine {
     this.metroGroup.append('g').attr('id', 'earlyWarnGroup');
 
     const earlyWarnGroup = SVG('#earlyWarnGroup');
+    const lineStore = this.getStore().lineStore;
     this.circleList.forEach((station) => {
       const earlyWarnIconInfo = buildEarlyWarnIcon({
         earlyWarnList: lineStore.earlyWarnList,
@@ -2654,6 +2661,7 @@ export class D3DrawLine {
     }
 
     /** 全局展示司机信息 */
+    const lineStore = this.getStore().lineStore;
     lineStore.setShowTrainDriverInfo({
       show: true,
       payload: {
