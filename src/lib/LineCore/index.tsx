@@ -13,7 +13,7 @@ import {
 } from './config'
 import EventEmitter from './utils/eventEmitter'
 import { Storage } from './utils/storage'
-import type { IStationStatus } from './type/index';
+import { IStationStatus, ProjectModeEnum } from './type/index';
 
 /** 等待修改的 */
 import { storageEnum } from '@/service/enum/storageEnum'
@@ -28,6 +28,7 @@ export interface IDrawLine {
   yardList: Array<any>
   textList: Array<any>
   enumTheme: any
+  mode: ProjectModeEnum
 }
 
 export interface IOuterPayload {
@@ -62,6 +63,9 @@ export enum EventEmitEnum {
 }
 
 export class D3DrawLine {
+  /** 项目应用 */
+  prjectMode: ProjectModeEnum
+  
   /** 列车参数配置 */
   static readonly TRAIN_OFFSET_DISTANCE = 42
   static readonly TRAIN_SCALE_RATIO = 1.5 // 列车整体缩放倍数
@@ -119,7 +123,8 @@ export class D3DrawLine {
     circleList,
     yardList,
     textList,
-    enumTheme
+    enumTheme,
+    mode
   }: IDrawLine) {
     /** 事件订阅 */
     this.eventEmit = new EventEmitter()
@@ -135,6 +140,8 @@ export class D3DrawLine {
     this.textList = textList
     // this.tspanList = tspanList;
     this.enumTheme = enumTheme;
+    /** 项目应用 */
+    this.prjectMode = mode || ProjectModeEnum.COLLABORATIVECENTER
 
     /** 地铁group */
     d3.select(`#metroGroup`).remove()
@@ -1031,7 +1038,11 @@ export class D3DrawLine {
    * @function
    * @desc 绘制列车
    */
-  drawTrainsGroup = (trainGroupData: Array<any> = []) => {
+  drawTrainsGroup = (trainGroupData: Array<any> = [], options: {
+    displayKey: string
+  } = {
+    displayKey:  ''
+  }) => {
     d3.selectAll(`.${trainItemClassName}`).each(function (d, i) {
       const id = d3.select(this).attr('id')
 
@@ -1122,7 +1133,7 @@ export class D3DrawLine {
         const allowedKeys = ['management_level_display', 'train_num_act', 'train_number'];
 
         // 兜底
-        let displayKey = Storage.get(storageEnum.LINETRAINNUMSHOW);
+        let displayKey = options.displayKey; //Storage.get(storageEnum.LINETRAINNUMSHOW);
 
         // 如果配置值是 management_level_display，则使用 driver_act 作为 key
         if (displayKey === 'management_level_display') {

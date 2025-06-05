@@ -7,3 +7,8 @@ export interface IStationStatus {
     stationPassengerFlow: string
     [key: string]: any
 }
+
+export const enum ProjectModeEnum {
+   'COLLABORATIVECENTER' = 'COLLABORATIVE_CENTER',
+   'SMARTCREWSERVICE' = 'SMARTCREW_SERVICE'
+}
