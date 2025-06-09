@@ -1,7 +1,7 @@
-import * as d3 from 'd3';
-import { Modal } from 'antd';
-import { Env as env } from '@/api/env';
-import { G, Path, SVG, Timeline } from '@svgdotjs/svg.js';
+import * as d3 from 'd3'
+import { Modal } from 'antd'
+import { Env as env } from '@/api/env'
+import { G, Path, SVG, Timeline } from '@svgdotjs/svg.js'
 import {
   logoPath,
   trainPathL,
@@ -15,57 +15,54 @@ import {
   buildTrainTroubleIcon,
   buildEarlyWarnIcon,
   buildTrainBottomBar,
-} from './config';
-import EventEmitter from '@/utils/eventEmitter';
-import {
-  storageEnum,
-  storageEnumDefaultValue,
-} from '@/service/enum/storageEnum';
-import { Storage } from '@/utils/storage';
-import { svgPathProperties } from 'svg-path-properties';
-import appStore from '@/store/appStore';
-import settingStore from '@/store/settingStore';
-import { cloneDeep } from 'lodash';
-import type { IStationStatus } from '@/store/lineStore';
-import lineStore from '@/store/lineStore';
-import { enumTheme } from '@/pages/monitoring/component/LineSetting/config';
+} from './config'
+import EventEmitter from '@/utils/eventEmitter'
+import { storageEnum, storageEnumDefaultValue } from '@/service/enum/storageEnum'
+import { Storage } from '@/utils/storage'
+import { svgPathProperties } from 'svg-path-properties'
+import appStore from '@/store/appStore'
+import settingStore from '@/store/settingStore'
+import { cloneDeep } from 'lodash'
+import type { IStationStatus } from '@/store/lineStore'
+import lineStore from '@/store/lineStore'
+import { enumTheme } from '@/pages/monitoring/component/LineSetting/config'
 
 export interface IDrawLine {
-  svgId: string;
-  routeList: Array<any>;
-  stationList: Array<any>;
-  circleList: Array<any>;
-  stationNameList: Array<any>;
-  stationLineList: Array<any>;
-  yardList: Array<any>;
-  maskList: Array<any>;
-  spZoneList: Array<any>;
-  textList: Array<any>;
+  svgId: string
+  routeList: Array<any>
+  stationList: Array<any>
+  circleList: Array<any>
+  stationNameList: Array<any>
+  stationLineList: Array<any>
+  yardList: Array<any>
+  maskList: Array<any>
+  spZoneList: Array<any>
+  textList: Array<any>
 }
 
 export interface IOuterPayload {
   waitingDriver: {
     [key: string]: Array<{
-      nickname: string;
-      username: string;
-    }>;
-  };
+      nickname: string
+      username: string
+    }>
+  }
   yardDriver: {
     [key: string]: Array<{
-      nickname: string;
-      username: string;
-    }>;
-  };
-  earlyWarnList: any[];
+      nickname: string
+      username: string
+    }>
+  }
+  earlyWarnList: any[]
 }
 
-type outerPayloadKey = keyof IOuterPayload;
-type ID3Selection = d3.Selection<any, unknown, HTMLElement, any>;
+type outerPayloadKey = keyof IOuterPayload
+type ID3Selection = d3.Selection<any, unknown, HTMLElement, any>
 
 /** 人员信息卡片的id名 */
-const personGroupId = 'personInfo';
+const personGroupId = 'personInfo'
 /** 单辆列车的class名字 */
-const trainItemClassName = 'trainGroup-item';
+const trainItemClassName = 'trainGroup-item'
 
 export enum EventEmitEnum {
   /** 鼠标滑过车站 */
@@ -76,42 +73,42 @@ export enum EventEmitEnum {
 
 export class D3DrawLine {
   /** 列车参数配置 */
-  static readonly TRAIN_OFFSET_DISTANCE = 42;
-  static readonly TRAIN_SCALE_RATIO = 1.5; // 列车整体缩放倍数
+  static readonly TRAIN_OFFSET_DISTANCE = 42
+  static readonly TRAIN_SCALE_RATIO = 1.5 // 列车整体缩放倍数
 
-  svgRoot: d3.Selection<any, unknown, HTMLElement, any>;
+  svgRoot: d3.Selection<any, unknown, HTMLElement, any>
 
   /** 渲染的内容 start */
-  routeList: Array<any> = [];
-  stationList: Array<any> = [];
-  circleList: Array<any> = [];
-  stationNameList: Array<any> = [];
-  stationLineList: Array<any> = [];
-  yardList: Array<any> = [];
-  maskList: Array<any> = [];
-  spZoneList: Array<any> = [];
-  textList: Array<any> = [];
+  routeList: Array<any> = []
+  stationList: Array<any> = []
+  circleList: Array<any> = []
+  stationNameList: Array<any> = []
+  stationLineList: Array<any> = []
+  yardList: Array<any> = []
+  maskList: Array<any> = []
+  spZoneList: Array<any> = []
+  textList: Array<any> = []
   /** 渲染的内容 end */
 
-  metroGroup: ID3Selection;
-  personInfoGroup: ID3Selection | null = null;
-  stationTableGroup: ID3Selection | null = null;
-  trainInfoGroup: ID3Selection | null = null;
-  circleGroup: ID3Selection | null = null;
-  stationsGroup: ID3Selection | null = null;
-  yardGroup: ID3Selection | null = null;
-  iconGroup: ID3Selection | null = null;
-  zoom: d3.ZoomBehavior<Element, unknown> | null = null;
-  zoomEvent: d3.Selection<any, unknown, HTMLElement, any> | null = null;
+  metroGroup: ID3Selection
+  personInfoGroup: ID3Selection | null = null
+  stationTableGroup: ID3Selection | null = null
+  trainInfoGroup: ID3Selection | null = null
+  circleGroup: ID3Selection | null = null
+  stationsGroup: ID3Selection | null = null
+  yardGroup: ID3Selection | null = null
+  iconGroup: ID3Selection | null = null
+  zoom: d3.ZoomBehavior<Element, unknown> | null = null
+  zoomEvent: d3.Selection<any, unknown, HTMLElement, any> | null = null
 
   /** 路线 */
-  lineCode: string;
+  lineCode: string
   /** 【列车的长度】为30 */
-  trainLenth: number = 30;
+  trainLenth: number = 30
   /** 整体放大比例 */
-  coordScale = 1;
+  coordScale = 1
   /** X 轴缩小比例 */
-  coordScaleX = 1;
+  coordScaleX = 1
   /** 伸缩比例 */
   scaleInfo = {
     /** 放大缩小几倍 */
@@ -120,16 +117,16 @@ export class D3DrawLine {
     offsetX: 0,
     /** y轴偏移量 */
     offsetY: 0,
-  };
+  }
 
-  animateList: Array<any> = [];
+  animateList: Array<any> = []
   /** 外部更新的数据 */
   outerPayload: IOuterPayload = {
     waitingDriver: {},
     yardDriver: {},
     earlyWarnList: [],
-  };
-  eventEmit: EventEmitter;
+  }
+  eventEmit: EventEmitter
 
   constructor({
     svgId,
@@ -145,35 +142,35 @@ export class D3DrawLine {
     lineCode,
   }: IDrawLine) {
     /** 事件订阅 */
-    this.eventEmit = new EventEmitter();
+    this.eventEmit = new EventEmitter()
     /** 根部svg */
-    this.svgRoot = d3.select(svgId);
+    this.svgRoot = d3.select(svgId)
     /** 轨道路线 */
-    this.routeList = routeList;
+    this.routeList = routeList
     /** 站台 */
-    this.stationList = stationList;
+    this.stationList = stationList
     /** 站台间的圆点 */
-    this.circleList = circleList;
+    this.circleList = circleList
     /** 站台名称 */
-    this.stationNameList = stationNameList;
+    this.stationNameList = stationNameList
     /** 站台白线 */
-    this.stationLineList = stationLineList;
+    this.stationLineList = stationLineList
     /** 车库绘制 */
-    this.yardList = yardList;
+    this.yardList = yardList
     /** 路线 */
-    this.lineCode = lineCode;
+    this.lineCode = lineCode
 
-    this.spZoneList = spZoneList;
-    this.maskList = maskList;
+    this.spZoneList = spZoneList
+    this.maskList = maskList
     /** 文字 */
-    this.textList = textList;
+    this.textList = textList
     // this.tspanList = tspanList;
 
     /** 地铁group */
-    d3.select(`#metroGroup`).remove();
-    this.metroGroup = this.svgRoot.append('g').attr('id', 'metroGroup');
+    d3.select(`#metroGroup`).remove()
+    this.metroGroup = this.svgRoot.append('g').attr('id', 'metroGroup')
     /** 添加整个svg的监听 */
-    this.listenTotalSvgClick();
+    this.listenTotalSvgClick()
   }
 
   /**
@@ -186,21 +183,21 @@ export class D3DrawLine {
   setTrainColor(trainId: string, trainViewType: number, color: string) {
     switch (trainViewType) {
       case 0: {
-        const halfUpper = SVG('#' + trainId + '_halfCircleUpper');
+        const halfUpper = SVG('#' + trainId + '_halfCircleUpper')
         if (halfUpper) {
-          halfUpper.fill(color);
+          halfUpper.fill(color)
         }
-        break;
+        break
       }
       case 1: {
-        const path3 = SVG('#' + trainId + '_path3');
+        const path3 = SVG('#' + trainId + '_path3')
         if (path3) {
-          path3.fill(color).stroke({ color, width: 0 });
+          path3.fill(color).stroke({ color, width: 0 })
         }
-        break;
+        break
       }
       default:
-        break;
+        break
     }
   }
 
@@ -215,23 +212,19 @@ export class D3DrawLine {
     context: string = ''
   ): [number, number] | null {
     if (points.length >= 2) {
-      const prevX = Number(points[points.length - 2]);
-      const prevY = Number(points[points.length - 1]);
+      const prevX = Number(points[points.length - 2])
+      const prevY = Number(points[points.length - 1])
 
       if (direction === 0 && newX < prevX) {
-        console.error(
-          `❌[${context}] 上行方向X值校验错误：prevX=${prevX}, newX=${newX}`
-        );
-        return null;
+        console.error(`❌[${context}] 上行方向X值校验错误：prevX=${prevX}, newX=${newX}`)
+        return null
       } else if (direction !== 0 && newX > prevX) {
-        console.error(
-          `❌[${context}] 下行方向X值校验错误：prevX=${prevX}, newX=${newX}`
-        );
-        return null;
+        console.error(`❌[${context}] 下行方向X值校验错误：prevX=${prevX}, newX=${newX}`)
+        return null
       }
     }
 
-    return [newX, newY];
+    return [newX, newY]
   }
 
   /**
@@ -239,26 +232,20 @@ export class D3DrawLine {
    * @desc 更新外部传进来的数据
    * @param param0
    */
-  updateOuterPayload = ({
-    stateName,
-    payload,
-  }: {
-    stateName: outerPayloadKey;
-    payload: any;
-  }) => {
+  updateOuterPayload = ({ stateName, payload }: { stateName: outerPayloadKey; payload: any }) => {
     Object.assign(this.outerPayload, {
       [stateName]: payload,
-    });
+    })
 
     if (stateName === 'waitingDriver' || stateName === 'yardDriver') {
-      this.updateStationWorkerGroup();
+      this.updateStationWorkerGroup()
     }
 
     if (stateName === 'earlyWarnList') {
       // 为配合新新版，移除待实现
       // this.drawStationsGroup();
     }
-  };
+  }
 
   /**
    * @function
@@ -272,45 +259,39 @@ export class D3DrawLine {
       .scaleExtent([0.6, 15])
       .on('zoom', (event) => {
         /** 缩放的关键 */
-        this.metroGroup.attr('transform', event.transform);
-      });
+        this.metroGroup.attr('transform', event.transform)
+      })
 
-    this.zoom = zoom;
-    this.zoomEvent = this.svgRoot.call(this.zoom);
+    this.zoom = zoom
+    this.zoomEvent = this.svgRoot.call(this.zoom)
     /** 适配全屏 */
-    const { offsetX, offsetY, scale } = this.toFillFullScreen();
+    const { offsetX, offsetY, scale } = this.toFillFullScreen()
     Object.assign(this.scaleInfo, {
       scale: scale,
       offsetX: offsetX,
       offsetY: offsetY,
-    });
+    })
 
     this.zoomEvent
       .transition()
       .duration(0)
-      .call(
-        zoom.transform,
-        d3.zoomIdentity.translate(offsetX, offsetY).scale(scale)
-      );
+      .call(zoom.transform, d3.zoomIdentity.translate(offsetX, offsetY).scale(scale))
 
-    return this.zoomEvent;
-  };
+    return this.zoomEvent
+  }
 
   /**
    * @function
    * @desc 界面重新适配全屏
    */
   pageReAdapter = () => {
-    const { offsetX, offsetY, scale } = this.toFillFullScreen();
+    const { offsetX, offsetY, scale } = this.toFillFullScreen()
     /** 读取适配全屏的参数 */
     // const { offsetX, offsetY, scale } = this.scaleInfo;
     this.zoomEvent!.transition()
       .duration(400)
-      .call(
-        this.zoom!.transform,
-        d3.zoomIdentity.translate(offsetX, offsetY).scale(scale)
-      );
-  };
+      .call(this.zoom!.transform, d3.zoomIdentity.translate(offsetX, offsetY).scale(scale))
+  }
 
   /**
    * @function
@@ -325,13 +306,13 @@ export class D3DrawLine {
       svgHeight: 720,
       /** 如果没有超过该数值，则不做X轴偏移 */
       offsetXVal: 0,
-    };
+    }
 
     /** svg外壳宽度 */
-    const rootSvgHeight = this.svgRoot.node().getBoundingClientRect().height;
-    const rootSvgWidth = this.svgRoot.node().getBoundingClientRect().width;
-    const rootSvgX = this.svgRoot.node().getBoundingClientRect().x;
-    const rootSvgY = this.svgRoot.node().getBoundingClientRect().y;
+    const rootSvgHeight = this.svgRoot.node().getBoundingClientRect().height
+    const rootSvgWidth = this.svgRoot.node().getBoundingClientRect().width
+    const rootSvgX = this.svgRoot.node().getBoundingClientRect().x
+    const rootSvgY = this.svgRoot.node().getBoundingClientRect().y
 
     /** svg真实内容宽度 */
     // const metroHeight = this.metroGroup.node().getBoundingClientRect().height;
@@ -340,29 +321,29 @@ export class D3DrawLine {
     // const metroY = this.metroGroup.node().getBoundingClientRect().y;
 
     /** 缩放比例 */
-    let scale = (rootSvgWidth - 40) / defaultScaleInfo.svgWidth;
+    let scale = (rootSvgWidth - 40) / defaultScaleInfo.svgWidth
 
     /** 此时宽度是绝对小于rootSvgWidth的 */
-    const templateHeight = scale * defaultScaleInfo.svgHeight;
-    const preScale = scale;
+    const templateHeight = scale * defaultScaleInfo.svgHeight
+    const preScale = scale
     /** 缩小比例后,Y轴坐标依旧偏高 */
     if (templateHeight > rootSvgHeight) {
-      const newScale = rootSvgHeight / defaultScaleInfo.svgHeight;
+      const newScale = rootSvgHeight / defaultScaleInfo.svgHeight
       /** 取最小值 */
-      scale = Math.min(preScale, newScale);
+      scale = Math.min(preScale, newScale)
     }
 
     /** 计算X轴偏移量 */
-    const offsetX = (rootSvgWidth - defaultScaleInfo.svgWidth * scale) / 2;
+    const offsetX = (rootSvgWidth - defaultScaleInfo.svgWidth * scale) / 2
     /** 往Y偏向 */
-    const offsetY = (rootSvgHeight - defaultScaleInfo.svgHeight * scale) / 2;
+    const offsetY = (rootSvgHeight - defaultScaleInfo.svgHeight * scale) / 2
 
     return {
       offsetX: offsetX,
       offsetY: offsetY,
       scale: scale,
-    };
-  };
+    }
+  }
 
   /**
    * @function
@@ -370,28 +351,28 @@ export class D3DrawLine {
    */
   loadSvgBgGroup = async () => {
     /** 路线组 */
-    this.metroGroup.append('g').attr('id', 'svgBgGroup');
+    this.metroGroup.append('g').attr('id', 'svgBgGroup')
 
     /** svgBgGroup */
-    const svgBgGroup = SVG('#svgBgGroup');
-    const theme = '_' + (appStore.lineTheme.themeType || enumTheme.default);
+    const svgBgGroup = SVG('#svgBgGroup')
+    const theme = '_' + (appStore.lineTheme.themeType || enumTheme.default)
     /** reading svg backgroud in suitable theme */
-    const svgValue = './line/lineSVG_' + lineStore.lineCode + theme + '.svg';
+    const svgValue = './line/lineSVG_' + lineStore.lineCode + theme + '.svg'
     console.warn(
       `%c当前切换路线底图为：${svgValue}`,
       'background: #071834; color: #fff; padding: 12px 12px; border-radius: 4px; font-weight: 600; font-size: 24px;'
-    );
+    )
 
-    const response = await fetch(svgValue);
+    const response = await fetch(svgValue)
     if (!response.ok) {
-      throw new Error('Failed to load the SVG file.');
+      throw new Error('Failed to load the SVG file.')
     }
-    const svgText = await response.text();
+    const svgText = await response.text()
 
-    const loadedSvg = SVG().svg(svgText);
-    loadedSvg.size(1920, 720);
-    loadedSvg.addTo(svgBgGroup);
-  };
+    const loadedSvg = SVG().svg(svgText)
+    loadedSvg.size(1920, 720)
+    loadedSvg.addTo(svgBgGroup)
+  }
 
   /**
    * @function
@@ -400,7 +381,7 @@ export class D3DrawLine {
    */
   drawLinesGroup = (color: string = '#924d98') => {
     /** 路线组 */
-    const linesGroup = this.metroGroup.append('g').attr('id', 'linesGroup');
+    const linesGroup = this.metroGroup.append('g').attr('id', 'linesGroup')
 
     const routeList = this.routeList.map((route) => {
       Object.assign(route, {
@@ -408,31 +389,20 @@ export class D3DrawLine {
         edgeSy: route.edgeSy * this.coordScale,
         edgeEx: (route.edgeEx * this.coordScale) / this.coordScaleX,
         edgeEy: route.edgeEy * this.coordScale,
-      });
-      return route;
-    });
+      })
+      return route
+    })
 
-    const seenIds = new Set();
+    const seenIds = new Set()
     /** 赋值line标签属性 */
     routeList.forEach((route) => {
-      const {
-        strokeWidth,
-        edgeId,
-        x1,
-        y1,
-        x2,
-        y2,
-        stroke,
-        fill,
-        dasharray,
-        isEndpoint,
-      } = route;
+      const { strokeWidth, edgeId, x1, y1, x2, y2, stroke, fill, dasharray, isEndpoint } = route
 
       if (seenIds.has(edgeId)) {
-        console.error('存在edgeId重复,请检查数据!:', edgeId);
-        return;
+        console.error('存在edgeId重复,请检查数据!:', edgeId)
+        return
       } else {
-        seenIds.add(edgeId);
+        seenIds.add(edgeId)
       }
 
       linesGroup
@@ -447,12 +417,9 @@ export class D3DrawLine {
         .attr('y2', y2)
         .attr('stroke', '#00ff00')
         .attr('stroke-dasharray', dasharray)
-        .attr(
-          'stroke-linecap',
-          dasharray ? 'butt' : isEndpoint ? 'butt' : 'round'
-        );
-    });
-  };
+        .attr('stroke-linecap', dasharray ? 'butt' : isEndpoint ? 'butt' : 'round')
+    })
+  }
 
   /**
    * @function
@@ -460,22 +427,20 @@ export class D3DrawLine {
    */
   drawStationsGroup = () => {
     if (!this.stationsGroup) {
-      this.stationsGroup = this.metroGroup
-        .append('g')
-        .attr('id', 'stationsGroup');
+      this.stationsGroup = this.metroGroup.append('g').attr('id', 'stationsGroup')
     }
     /** 绘制站台对象 */
-    const stationPathGroup = SVG('#' + 'stationsGroup');
+    const stationPathGroup = SVG('#' + 'stationsGroup')
     // stationPathGroup.clear();
 
-    const stationStatusList = cloneDeep(lineStore.stationStatusList);
+    const stationStatusList = cloneDeep(lineStore.stationStatusList)
 
     /** 依次渲染站台 */
     stationStatusList.forEach((station: IStationStatus) => {
-      const { platform } = station;
+      const { platform } = station
 
       //保存所有 有用的值
-      const platform_svg_id = platform;
+      const platform_svg_id = platform
 
       if (SVG('#' + platform_svg_id + '_Group')) {
         //终于看开爱回不来
@@ -499,68 +464,49 @@ export class D3DrawLine {
         */
 
         // Deal with the platform color select
-        let platformDoorColor = '#b3b3b3';
-        let platformDoorTranslateX = 0;
+        let platformDoorColor = '#b3b3b3'
+        let platformDoorTranslateX = 0
         if (station.platformScreenDoorStatus === '打开') {
-          platformDoorTranslateX = 2;
-          platformDoorColor = '#00CC00';
+          platformDoorTranslateX = 2
+          platformDoorColor = '#00CC00'
         } else if (station.platformScreenDoorStatus === '关闭') {
-          platformDoorTranslateX = 0;
-          platformDoorColor = '#b3b3b3';
+          platformDoorTranslateX = 0
+          platformDoorColor = '#b3b3b3'
         }
 
         //刷新屏蔽门
         SVG('#' + platform_svg_id + '_platformDoorL')
           .fill(platformDoorColor)
-          .transform({ translateX: 0 - platformDoorTranslateX });
-        SVG('#' + platform_svg_id + '_platformDoorR').fill(platformDoorColor);
+          .transform({ translateX: 0 - platformDoorTranslateX })
+        SVG('#' + platform_svg_id + '_platformDoorR').fill(platformDoorColor)
         //【TODO:】右门不动左门动
 
         // 刷新喇叭
-        let speaker_color = '#b2b2b2';
+        let speaker_color = '#b2b2b2'
         if (station.earlywarn != null && station.earlywarn.length > 0) {
-          speaker_color = '#FF6600';
+          speaker_color = '#FF6600'
         }
 
-        SVG('#' + platform_svg_id + '_speaker-1').fill(speaker_color);
-        SVG('#' + platform_svg_id + '_speaker-2').fill(speaker_color);
-        SVG('#' + platform_svg_id + '_speaker-3').fill(speaker_color);
+        SVG('#' + platform_svg_id + '_speaker-1').fill(speaker_color)
+        SVG('#' + platform_svg_id + '_speaker-2').fill(speaker_color)
+        SVG('#' + platform_svg_id + '_speaker-3').fill(speaker_color)
 
         // 刷新客流
-        let passengerFlow_rect_color_list = [
-          '#b2b2b2',
-          '#b2b2b2',
-          '#b2b2b2',
-          '#b2b2b2',
-          '#b2b2b2',
-          '#b2b2b2',
-        ];
+        let passengerFlow_rect_color_list = ['#b2b2b2', '#b2b2b2', '#b2b2b2', '#b2b2b2', '#b2b2b2', '#b2b2b2']
 
-        SVG('#' + platform_svg_id + '_passengerFlow-1').fill(
-          passengerFlow_rect_color_list[0]
-        );
-        SVG('#' + platform_svg_id + '_passengerFlow-2').fill(
-          passengerFlow_rect_color_list[1]
-        );
-        SVG('#' + platform_svg_id + '_passengerFlow-3').fill(
-          passengerFlow_rect_color_list[2]
-        );
-        SVG('#' + platform_svg_id + '_passengerFlow-4').fill(
-          passengerFlow_rect_color_list[3]
-        );
-        SVG('#' + platform_svg_id + '_passengerFlow-5').fill(
-          passengerFlow_rect_color_list[4]
-        );
-        SVG('#' + platform_svg_id + '_passengerFlow-6').fill(
-          passengerFlow_rect_color_list[5]
-        );
+        SVG('#' + platform_svg_id + '_passengerFlow-1').fill(passengerFlow_rect_color_list[0])
+        SVG('#' + platform_svg_id + '_passengerFlow-2').fill(passengerFlow_rect_color_list[1])
+        SVG('#' + platform_svg_id + '_passengerFlow-3').fill(passengerFlow_rect_color_list[2])
+        SVG('#' + platform_svg_id + '_passengerFlow-4').fill(passengerFlow_rect_color_list[3])
+        SVG('#' + platform_svg_id + '_passengerFlow-5').fill(passengerFlow_rect_color_list[4])
+        SVG('#' + platform_svg_id + '_passengerFlow-6').fill(passengerFlow_rect_color_list[5])
 
         // 刷新在岗人员数字
 
-        const staff_Numbers = SVG('#' + platform_svg_id + '_staff_Numbers');
-        staff_Numbers.clear();
+        const staff_Numbers = SVG('#' + platform_svg_id + '_staff_Numbers')
+        staff_Numbers.clear()
 
-        const staff_Group = SVG('#' + platform_svg_id + '_staff_Group');
+        const staff_Group = SVG('#' + platform_svg_id + '_staff_Group')
 
         if (station.onDutyStaffNumbers != '-1') {
           SVG()
@@ -569,101 +515,77 @@ export class D3DrawLine {
             .cx(staff_Group.bbox().cx)
             .cy(staff_Group.bbox().cy - 4)
             .id(platform_svg_id + '_staff_Numbers')
-            .addTo(staff_Numbers);
+            .addTo(staff_Numbers)
         }
 
         //直接撤
-        return;
+        return
       }
 
-      const platformCenter = this.circleList.find(
-        (circle) => circle.id === platform + '_CENTER_01'
-      );
+      const platformCenter = this.circleList.find((circle) => circle.id === platform + '_CENTER_01')
 
       if (!platformCenter) {
-        console.error('渲染站台错误:找不到' + platform + '_CENTER_01');
-        return;
+        console.error('渲染站台错误:找不到' + platform + '_CENTER_01')
+        return
       }
 
       // Data format and position calculate
-      const platform_cx = Number(platformCenter?.cx || '0');
-      const platform_cy = Number(platformCenter?.cy || '0');
+      const platform_cx = Number(platformCenter?.cx || '0')
+      const platform_cy = Number(platformCenter?.cy || '0')
 
-      const dis_A = Number(platformCenter?.dis_A || '0');
-      const dis_B = Number(platformCenter?.dis_B || '0');
+      const dis_A = Number(platformCenter?.dis_A || '0')
+      const dis_B = Number(platformCenter?.dis_B || '0')
 
-      const passager_rect_height = Number(platformCenter?.height || '0');
-      const passager_rect_width = Number(platformCenter?.width || '0');
-      const yRight = Number(platformCenter?.yRight || '0');
-      const lRight = Number(platformCenter?.lRight || '0');
+      const passager_rect_height = Number(platformCenter?.height || '0')
+      const passager_rect_width = Number(platformCenter?.width || '0')
+      const yRight = Number(platformCenter?.yRight || '0')
+      const lRight = Number(platformCenter?.lRight || '0')
 
-      const speaker_cx =
-        platformCenter.horn === 'right'
-          ? platform_cx + dis_A
-          : platform_cx - dis_A;
-      const speaker_cy = platform_cy;
+      const speaker_cx = platformCenter.horn === 'right' ? platform_cx + dis_A : platform_cx - dis_A
+      const speaker_cy = platform_cy
 
-      const staff_cx =
-        platformCenter.horn === 'right'
-          ? platform_cx + dis_B
-          : platform_cx - dis_B;
-      const staff_cy =
-        platformCenter.horn === 'right' ? platform_cy - 5 : platform_cy + 7;
+      const staff_cx = platformCenter.horn === 'right' ? platform_cx + dis_B : platform_cx - dis_B
+      const staff_cy = platformCenter.horn === 'right' ? platform_cy - 5 : platform_cy + 7
 
-      const passager_rect_cx =
-        platformCenter.horn === 'right'
-          ? platform_cx + dis_A
-          : platform_cx - dis_A;
-      const passager_rect_cy =
-        platformCenter.horn === 'right'
-          ? platform_cy - yRight
-          : platform_cy + lRight;
-      const passager_rect_rotate = platformCenter.horn === 'right' ? 0 : 180;
+      const passager_rect_cx = platformCenter.horn === 'right' ? platform_cx + dis_A : platform_cx - dis_A
+      const passager_rect_cy = platformCenter.horn === 'right' ? platform_cy - yRight : platform_cy + lRight
+      const passager_rect_rotate = platformCenter.horn === 'right' ? 0 : 180
 
       // 站台组
-      const platformGroup = SVG().group();
+      const platformGroup = SVG().group()
 
       // 绘制屏蔽门
-      const platformDoorGroup = SVG().group();
+      const platformDoorGroup = SVG().group()
       SVG()
-        .path(
-          'M13.1,34.06h10.7v1h-10.7c-.17,0-.3-.13-.3-.3v-.4c0-.17.13-.3.3-.3Z'
-        )
+        .path('M13.1,34.06h10.7v1h-10.7c-.17,0-.3-.13-.3-.3v-.4c0-.17.13-.3.3-.3Z')
         .fill('#b3b3b3')
         // .translate(0 - 0, 0)
         .id(platform_svg_id + '_platformDoorL')
-        .addTo(platformDoorGroup);
+        .addTo(platformDoorGroup)
       SVG()
-        .path(
-          'M25.1,34.06h10.7v1h-10.7c-.17,0-.3-.13-.3-.3v-.4c0-.17.13-.3.3-.3Z'
-        )
+        .path('M25.1,34.06h10.7v1h-10.7c-.17,0-.3-.13-.3-.3v-.4c0-.17.13-.3.3-.3Z')
         .fill('#b3b3b3')
         .id(platform_svg_id + '_platformDoorR')
         // .translate(0, 0)
         .translate(60.6, 69.12)
         .transform({ rotate: 180 })
-        .addTo(platformDoorGroup);
+        .addTo(platformDoorGroup)
       //Add to platform group.
-      platformGroup.add(platformDoorGroup);
+      platformGroup.add(platformDoorGroup)
 
       // 绘制喇叭
-      let speaker_color_init = '#b3b3b3';
-      const speakerGroup = SVG().group();
+      let speaker_color_init = '#b3b3b3'
+      const speakerGroup = SVG().group()
 
       //喇叭赋能
       speakerGroup.on('click', () => {
-        const real_station = lineStore.stationStatusList.find(
-          (station) => station.platform === platform_svg_id
-        );
+        const real_station = lineStore.stationStatusList.find((station) => station.platform === platform_svg_id)
         if (!real_station) {
-          return;
+          return
         }
 
-        if (
-          real_station.earlywarn != null &&
-          real_station.earlywarn.length > 0
-        ) {
-          const contents = real_station?.earlywarn;
+        if (real_station.earlywarn != null && real_station.earlywarn.length > 0) {
+          const contents = real_station?.earlywarn
           Modal.warning({
             width: 700,
             title: '行车预警',
@@ -676,20 +598,20 @@ export class D3DrawLine {
                 </ul>
               </>
             ),
-          });
+          })
         }
-      });
+      })
 
       SVG()
         .polygon('41.13 33.66 41.13 35.66 42.6 36.66 42.6 32.66 41.13 33.66')
         .fill(speaker_color_init)
         .id(platform_svg_id + '_speaker-1')
-        .addTo(speakerGroup);
+        .addTo(speakerGroup)
       SVG()
         .path('M44.1,34.66c0,.55-.45,1-1,1v-2c.55,0,1,.45,1,1Z')
         .fill(speaker_color_init)
         .id(platform_svg_id + '_speaker-2')
-        .addTo(speakerGroup);
+        .addTo(speakerGroup)
 
       SVG()
         .rect()
@@ -700,15 +622,15 @@ export class D3DrawLine {
         .radius(0.5, 0.5)
         .fill(speaker_color_init)
         .id(platform_svg_id + '_speaker-3')
-        .addTo(speakerGroup);
+        .addTo(speakerGroup)
 
       // Add to platform group.
-      platformGroup.add(speakerGroup);
+      platformGroup.add(speakerGroup)
 
       // 绘制客流
-      let passengerFlow_rect_color_init = '#b2b2b2';
+      let passengerFlow_rect_color_init = '#b2b2b2'
 
-      const passengerFlowGroup = SVG().group();
+      const passengerFlowGroup = SVG().group()
       SVG()
         .rect()
         .width(passager_rect_width)
@@ -717,7 +639,7 @@ export class D3DrawLine {
         .y(29.74)
         .fill(passengerFlow_rect_color_init)
         .id(platform_svg_id + '_passengerFlow-1')
-        .addTo(passengerFlowGroup);
+        .addTo(passengerFlowGroup)
       SVG()
         .rect()
         .width(passager_rect_width)
@@ -726,7 +648,7 @@ export class D3DrawLine {
         .y(28.52)
         .fill(passengerFlow_rect_color_init)
         .id(platform_svg_id + '_passengerFlow-2')
-        .addTo(passengerFlowGroup);
+        .addTo(passengerFlowGroup)
       SVG()
         .rect()
         .width(passager_rect_width)
@@ -735,7 +657,7 @@ export class D3DrawLine {
         .y(27.31)
         .fill(passengerFlow_rect_color_init)
         .id(platform_svg_id + '_passengerFlow-3')
-        .addTo(passengerFlowGroup);
+        .addTo(passengerFlowGroup)
       SVG()
         .rect()
         .width(passager_rect_width)
@@ -744,7 +666,7 @@ export class D3DrawLine {
         .y(26.09)
         .fill(passengerFlow_rect_color_init)
         .id(platform_svg_id + '_passengerFlow-4')
-        .addTo(passengerFlowGroup);
+        .addTo(passengerFlowGroup)
       SVG()
         .rect()
         .width(passager_rect_width)
@@ -753,7 +675,7 @@ export class D3DrawLine {
         .y(24.88)
         .fill(passengerFlow_rect_color_init)
         .id(platform_svg_id + '_passengerFlow-5')
-        .addTo(passengerFlowGroup);
+        .addTo(passengerFlowGroup)
       SVG()
         .rect()
         .width(passager_rect_width)
@@ -762,59 +684,50 @@ export class D3DrawLine {
         .y(23.66)
         .fill(passengerFlow_rect_color_init)
         .id(platform_svg_id + '_passengerFlow-6')
-        .addTo(passengerFlowGroup);
+        .addTo(passengerFlowGroup)
 
       // Resize passengerFlowGroup by passager_rect_height
-      const passager_rect_scale =
-        passager_rect_height / passengerFlowGroup.bbox().height;
+      const passager_rect_scale = passager_rect_height / passengerFlowGroup.bbox().height
 
       // Add to platform group.
-      platformGroup.add(passengerFlowGroup);
+      platformGroup.add(passengerFlowGroup)
 
       // 绘制在岗人数
       const staffGroup = SVG()
         .group()
-        .id(platform_svg_id + '_staff_Group');
-      const staffColor =
-        (appStore.lineTheme.themeType || enumTheme.default) === 'default'
-          ? '#FFFFFF'
-          : '#676b95';
+        .id(platform_svg_id + '_staff_Group')
+      const staffColor = (appStore.lineTheme.themeType || enumTheme.default) === 'default' ? '#FFFFFF' : '#676b95'
       SVG()
-        .path(
-          'M7.95,28.51c0,.56-.45,1.02-1.02,1.02s-1.02-.45-1.02-1.02.45-1.02,1.02-1.02,1.02.45,1.02,1.02Z'
-        )
+        .path('M7.95,28.51c0,.56-.45,1.02-1.02,1.02s-1.02-.45-1.02-1.02.45-1.02,1.02-1.02,1.02.45,1.02,1.02Z')
         .fill(staffColor)
-        .addTo(staffGroup);
-      SVG()
-        .path('M8.8,31.96h-3.73c0-1.12.83-2.03,1.86-2.03s1.86.91,1.86,2.03Z')
-        .fill(staffColor)
-        .addTo(staffGroup);
+        .addTo(staffGroup)
+      SVG().path('M8.8,31.96h-3.73c0-1.12.83-2.03,1.86-2.03s1.86.91,1.86,2.03Z').fill(staffColor).addTo(staffGroup)
 
       // 提前登场
-      staffGroup.center(staff_cx, staff_cy);
+      staffGroup.center(staff_cx, staff_cy)
       SVG()
         .group()
         .id(platform_svg_id + '_staff_Numbers')
-        .addTo(staffGroup);
+        .addTo(staffGroup)
 
       // Add to platform group.
-      platformGroup.add(staffGroup);
+      platformGroup.add(staffGroup)
 
       // 调整各项位置
-      platformDoorGroup.center(platform_cx, platform_cy);
+      platformDoorGroup.center(platform_cx, platform_cy)
       passengerFlowGroup
         .center(passager_rect_cx, passager_rect_cy)
         .transform({ rotate: passager_rect_rotate })
-        .scale(passager_rect_scale);
+        .scale(passager_rect_scale)
 
-      speakerGroup.center(speaker_cx, speaker_cy);
+      speakerGroup.center(speaker_cx, speaker_cy)
 
       //分配id
-      platformGroup.id(platform_svg_id + '_Group');
+      platformGroup.id(platform_svg_id + '_Group')
       // 进场
-      stationPathGroup.add(platformGroup);
-    });
-  };
+      stationPathGroup.add(platformGroup)
+    })
+  }
 
   /**
    * @function
@@ -822,13 +735,11 @@ export class D3DrawLine {
    */
   drawYardGroup() {
     /** 绘制车库组 */
-    const yardGroup: ID3Selection = this.metroGroup
-      .append('g')
-      .attr('id', 'yardGroup');
+    const yardGroup: ID3Selection = this.metroGroup.append('g').attr('id', 'yardGroup')
 
     this.yardList.forEach((yardItem) => {
-      const { id, textList, path } = yardItem;
-      const yard = yardGroup.append('g').attr('id', id);
+      const { id, textList, path } = yardItem
+      const yard = yardGroup.append('g').attr('id', id)
 
       yard
         .append('path')
@@ -836,23 +747,23 @@ export class D3DrawLine {
         .attr('id', id)
         .attr('fill', path.fill)
         .attr('stroke-width', path.strokewidth)
-        .attr('stroke-miterlimit', path.strokemiterlimit);
+        .attr('stroke-miterlimit', path.strokemiterlimit)
 
       textList.forEach((textItem: any) => {
-        const { transform, text } = textItem;
+        const { transform, text } = textItem
         yard
           .append('text')
           .attr('transform', transform)
           .attr('fill', textItem.fill)
           .attr('font-size', textItem.fontsize)
-          .text(text);
-      });
-    });
+          .text(text)
+      })
+    })
 
-    this.yardGroup = yardGroup;
+    this.yardGroup = yardGroup
 
     /** 车库yard点击监听 */
-    this.listenYardMouseDown();
+    this.listenYardMouseDown()
   }
 
   /**
@@ -892,10 +803,10 @@ export class D3DrawLine {
    * @param fillColor
    */
   drawTextGroup = () => {
-    this.metroGroup.append('g').attr('id', 'textGroup');
+    this.metroGroup.append('g').attr('id', 'textGroup')
 
     /** 文字组 */
-    const textGroup = SVG('#textGroup');
+    const textGroup = SVG('#textGroup')
 
     this.textList.forEach((textItem) => {
       const textInstance = SVG()
@@ -913,11 +824,11 @@ export class D3DrawLine {
           y: 0,
         })
         .cx(textItem.cx)
-        .cy(textItem.cy);
+        .cy(textItem.cy)
 
-      textGroup.add(textInstance);
-    });
-  };
+      textGroup.add(textInstance)
+    })
+  }
   /**
    * @function
    * @desc 绘制遮罩
@@ -1012,108 +923,89 @@ export class D3DrawLine {
    * @param strokeColor
    * @param fillColor
    */
-  drawCircleGroup = (
-    strokeColor: string = '#924d98',
-    fillColor: string = '#34ade5'
-  ) => {
-    this.metroGroup.append('g').attr('id', 'circleGroup');
+  drawCircleGroup = (strokeColor: string = '#924d98', fillColor: string = '#34ade5') => {
+    this.metroGroup.append('g').attr('id', 'circleGroup')
 
     /** svg组 */
-    const circleGroup = SVG('#circleGroup');
+    const circleGroup = SVG('#circleGroup')
 
     /** 赋值circle标签属性 */
     this.circleList.forEach((circle) => {
-      let {
-        strokeWidth,
-        edgeId,
-        id,
-        cx,
-        cy,
-        r,
-        stroke,
-        fill,
-        direction,
-        circleType,
-      } = circle;
-      cx = Number(cx);
-      cy = Number(cy);
-      direction = direction ? Number(direction) : 0;
+      let { strokeWidth, edgeId, id, cx, cy, r, stroke, fill, direction, circleType } = circle
+      cx = Number(cx)
+      cy = Number(cy)
+      direction = direction ? Number(direction) : 0
       if (circleType === 'triangle') {
-        var side = Number(r) * 2; // 三角形的边长
-        var height = (side * Math.sqrt(3)) / 2;
+        var side = Number(r) * 2 // 三角形的边长
+        var height = (side * Math.sqrt(3)) / 2
 
-        var p1x, p1y, p2x, p2y, p3x, p3y;
+        var p1x, p1y, p2x, p2y, p3x, p3y
 
         if (direction === 0) {
-          p1x = cx + height / 2;
-          p1y = cy; // 右
-          p2x = cx - height / 2;
-          p2y = cy - side / 2; // 左
-          p3x = cx - height / 2;
-          p3y = cy + side / 2; // 左
+          p1x = cx + height / 2
+          p1y = cy // 右
+          p2x = cx - height / 2
+          p2y = cy - side / 2 // 左
+          p3x = cx - height / 2
+          p3y = cy + side / 2 // 左
         } else {
-          p1x = cx - height / 2;
-          p1y = cy; // 左
-          p2x = cx + height / 2;
-          p2y = cy - side / 2; // 右
-          p3x = cx + height / 2;
-          p3y = cy + side / 2; // 右
+          p1x = cx - height / 2
+          p1y = cy // 左
+          p2x = cx + height / 2
+          p2y = cy - side / 2 // 右
+          p3x = cx + height / 2
+          p3y = cy + side / 2 // 右
         }
 
-        var triangle = SVG()
-          .polygon(`${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}`)
-          .fill(fill);
-        circleGroup.add(triangle);
+        var triangle = SVG().polygon(`${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}`).fill(fill)
+        circleGroup.add(triangle)
       } else {
         const circleInstance = SVG()
           .circle(r * 2)
           .fill('#FF0000')
           .cx(cx)
           .cy(cy)
-          .id(id);
-        circleGroup.add(circleInstance);
+          .id(id)
+        circleGroup.add(circleInstance)
       }
-    });
-  };
+    })
+  }
 
   /**
    * @function
    * @desc 更新车站执勤人员icon
    */
   updateStationWorkerGroup() {
-    const { waitingDriver, yardDriver } = this.outerPayload;
+    const { waitingDriver, yardDriver } = this.outerPayload
 
     /** 清空一遍内容 */
-    d3.select(`#iconGroup`).remove();
-    this.iconGroup = this.metroGroup.append('g').attr('id', 'iconGroup');
+    d3.select(`#iconGroup`).remove()
+    this.iconGroup = this.metroGroup.append('g').attr('id', 'iconGroup')
 
     /** 绘制站台人员icon */
     waitingDriver &&
       Object.keys(waitingDriver).forEach((platformCode) => {
         /** SVGjs对象 */
-        const staGroup = SVG('#' + 'stationsGroup');
-        const sta = staGroup.find('#' + platformCode + '_Group')[0];
+        const staGroup = SVG('#' + 'stationsGroup')
+        const sta = staGroup.find('#' + platformCode + '_Group')[0]
 
         if (sta) {
-          const bbx = sta.bbox();
-          const iconGroup = SVG('#' + 'iconGroup');
-          const svgID = `waitingDriverGroupItem-${platformCode}`;
-          this.iconGroup?.append('g').attr('id', svgID);
-          const waitingDriverGroup = SVG(`#${svgID}`).attr(
-            'class',
-            'waitingDriverGroupItem',
-          );
+          const bbx = sta.bbox()
+          const iconGroup = SVG('#' + 'iconGroup')
+          const svgID = `waitingDriverGroupItem-${platformCode}`
+          this.iconGroup?.append('g').attr('id', svgID)
+          const waitingDriverGroup = SVG(`#${svgID}`).attr('class', 'waitingDriverGroupItem')
 
           const logo_path = SVG()
             .path(waitingDriverIconPath)
             .id(platformCode)
             .fill('#FFFFFF')
             .scale(0.5)
-            .translate(bbx.cx - 195, bbx.cy - 253);
+            .translate(bbx.cx - 195, bbx.cy - 253)
 
-          waitingDriverGroup.add(logo_path);
+          waitingDriverGroup.add(logo_path)
 
-          const waitingCountValue = waitingDriver[platformCode].length || 0;
+          const waitingCountValue = waitingDriver[platformCode].length || 0
           if (waitingCountValue > 0) {
             const waitingCountText = SVG()
               .text(String(waitingCountValue))
@@ -1124,40 +1016,34 @@ export class D3DrawLine {
               })
               .fill('#fff')
               .cx(bbx.cx + 26.5)
-              .cy(bbx.cy - 10);
+              .cy(bbx.cy - 10)
 
-            waitingDriverGroup.add(waitingCountText);
+            waitingDriverGroup.add(waitingCountText)
           }
 
-          iconGroup?.add(waitingDriverGroup);
+          iconGroup?.add(waitingDriverGroup)
         }
-      });
+      })
 
     /** 绘制车库人员icon */
     yardDriver &&
       Object.keys(yardDriver).forEach((yardCode) => {
         /** SVGjs获取对象 */
-        const yardGroup = SVG('#' + 'yardGroup');
+        const yardGroup = SVG('#' + 'yardGroup')
 
         if (yardCode === '198') {
-          const iconGroup = SVG('#' + 'iconGroup');
-          const logo_path = SVG()
-            .path(yardDriver198IconPath)
-            .id(yardCode)
-            .fill('#FFFFFF');
-          iconGroup?.add(logo_path);
+          const iconGroup = SVG('#' + 'iconGroup')
+          const logo_path = SVG().path(yardDriver198IconPath).id(yardCode).fill('#FFFFFF')
+          iconGroup?.add(logo_path)
         } else if (yardCode === '199') {
-          const iconGroup = SVG('#' + 'iconGroup');
-          const logo_path = SVG()
-            .path(yardDriver199IconPath)
-            .id(yardCode)
-            .fill('#FFFFFF');
-          iconGroup?.add(logo_path);
+          const iconGroup = SVG('#' + 'iconGroup')
+          const logo_path = SVG().path(yardDriver199IconPath).id(yardCode).fill('#FFFFFF')
+          iconGroup?.add(logo_path)
         }
-      });
+      })
 
     /** 点击监听 */
-    this.listenIconMouseDown();
+    this.listenIconMouseDown()
   }
 
   // /**
@@ -1205,52 +1091,47 @@ export class D3DrawLine {
    */
   drawTrainsGroup = (trainGroupData: Array<any> = []) => {
     d3.selectAll(`.${trainItemClassName}`).each(function (d, i) {
-      const id = d3.select(this).attr('id');
+      const id = d3.select(this).attr('id')
 
       const item = trainGroupData.find((item) => {
         if (!item?.trainId) {
-          console.warn('获取不到trainId,请检查关键数据');
-          return false;
+          console.warn('获取不到trainId,请检查关键数据')
+          return false
         } else {
-          return item?.trainId === id;
+          return item?.trainId === id
         }
-      });
+      })
       //   console.log('获取到trainId', item.trainId, id);
       if (!item) {
-        console.log('removed');
-        d3.select(this).remove();
+        console.log('removed')
+        d3.select(this).remove()
       }
-    });
+    })
 
     /** 如果没有创建group，那么先创建group */
     if (!this.trainInfoGroup) {
-      this.trainInfoGroup = this.metroGroup
-        .append('g')
-        .attr('id', 'trainGroup');
+      this.trainInfoGroup = this.metroGroup.append('g').attr('id', 'trainGroup')
     }
 
     /** 获取setting中列车头视图样式 */
-    const trainViewType = settingStore.lineSetting.trainNumType!; // Storage.get(storageEnum.LINETRAINICONTYPE);
+    const trainViewType = settingStore.lineSetting.trainNumType! // Storage.get(storageEnum.LINETRAINICONTYPE);
     /** 获取setting中timeout */
-    const trainTimeout = settingStore.lineSetting.timeout!; // Storage.get(storageEnum.TRAINTIMEOUT) || env.defaultTrainTimeout;
+    const trainTimeout = settingStore.lineSetting.timeout! // Storage.get(storageEnum.TRAINTIMEOUT) || env.defaultTrainTimeout;
 
     /** 获取setting中的color值 */
-    const { trainIconTrainNoColor, trainIconUserNameColor } =
-      settingStore.lineSetting;
+    const { trainIconTrainNoColor, trainIconUserNameColor } = settingStore.lineSetting
 
-    const { delayColor, normalColor, stopColor } = settingStore.lineSetting;
+    const { delayColor, normalColor, stopColor } = settingStore.lineSetting
 
-    const trainConfig_normalColor = normalColor ? normalColor : '#e2f0d9';
-    const trainConfig_delayColor = delayColor ? delayColor : '#f0dad9';
-    const trainConfig_stopColor = stopColor ? stopColor : '#f0eed9';
+    const trainConfig_normalColor = normalColor ? normalColor : '#e2f0d9'
+    const trainConfig_delayColor = delayColor ? delayColor : '#f0dad9'
+    const trainConfig_stopColor = stopColor ? stopColor : '#f0eed9'
 
     /** 赋值给一个变量 */
-    const trainInfoGroup = this.trainInfoGroup as ID3Selection;
+    const trainInfoGroup = this.trainInfoGroup as ID3Selection
 
-    const codeList = trainGroupData.map(
-      (i) => i?.trainOtherInfo?.driver_act_code
-    );
-    console.log('【codeList】', codeList);
+    const codeList = trainGroupData.map((i) => i?.trainOtherInfo?.driver_act_code)
+    console.log('【codeList】', codeList)
     /** 循环遍历数据，生成列车 */
     trainGroupData.map(async (train) => {
       const {
@@ -1264,29 +1145,28 @@ export class D3DrawLine {
         trainOtherInfo,
         direction,
         trainId,
-      } = train;
+      } = train
       // const combineUserName = { ...trainData.userName, ...userName };
       // const combineTrainInfo = { ...trainData.trainInfo, ...trainInfo };
 
-      const { train_num_act, driver_act_code, driver_act, load_factor, train_number } =
-        train.trainOtherInfo;
+      const { train_num_act, driver_act_code, driver_act, load_factor, train_number } = train.trainOtherInfo
 
-      const { endPlatformCode } = train.relationInfo;
+      const { endPlatformCode } = train.relationInfo
       if (endPlatformCode.endsWith('DW') && direction === 0) {
-        console.warn('endPlatform是下行车站但是direction = 0，请检查关键数据');
+        console.warn('endPlatform是下行车站但是direction = 0，请检查关键数据')
       }
 
       /** 绘制车身 */
-      const draw_trainGroup = SVG('#trainGroup');
-      const train_item = trainInfoGroup.select(`#${trainId}`);
+      const draw_trainGroup = SVG('#trainGroup')
+      const train_item = trainInfoGroup.select(`#${trainId}`)
 
       /** 若还在动画中 */
       const animateIdx = this.animateList.findIndex((item) => {
-        return item.trainId === trainId;
-      });
+        return item.trainId === trainId
+      })
       if (animateIdx == -1) {
         /** 本源消散 */
-        train_item.remove();
+        train_item.remove()
         /** 绘制一个train-item的group */
         const trainItemGroup = SVG()
           .group()
@@ -1300,26 +1180,26 @@ export class D3DrawLine {
               trainNum: train_num_act,
               trainNumber: train_number,
               loadFactor: load_factor,
-            }),
+            })
           )
-          .attr('style', 'cursor: pointer');
+          .attr('style', 'cursor: pointer')
 
         /** 列车头上半圆内容 */
-        const allowedKeys = ['management_level_display', 'train_num_act', 'train_number'];
+        const allowedKeys = ['management_level_display', 'train_num_act', 'train_number']
 
         // 兜底
-        let displayKey = Storage.get(storageEnum.LINETRAINNUMSHOW);
+        let displayKey = Storage.get(storageEnum.LINETRAINNUMSHOW)
 
         // 如果配置值是 management_level_display，则使用 driver_act 作为 key
         if (displayKey === 'management_level_display') {
-          displayKey = 'driver_act';
+          displayKey = 'driver_act'
         }
 
         if (!['driver_act', ...allowedKeys].includes(displayKey)) {
-          displayKey = 'train_number';
+          displayKey = 'train_number'
         }
 
-        const useTrainText = train.trainOtherInfo?.[displayKey] ?? '--';
+        const useTrainText = train.trainOtherInfo?.[displayKey] ?? '--'
 
         switch (trainViewType) {
           case 0:
@@ -1329,60 +1209,38 @@ export class D3DrawLine {
               'L -12.2 -2.1 ' +
               'A 2.9 2.9 0 0 0 -12.2 2.1 ' +
               'L 0.0 14.1 ' +
-              'A 20 20 0 1 0 0.0 -14.1';
+              'A 20 20 0 1 0 0.0 -14.1'
 
             const train_circle = SVG()
               .path(pathTrainCircle)
               .fill('#FFFFFF')
               .id(trainId + '_train')
-              .translate(-14, 0);
+              .translate(-14, 0)
 
             // 获取组的边界框
-            let bbox = train_circle.bbox();
+            let bbox = train_circle.bbox()
             const train_border = SVG()
               .circle()
               .fill('none')
               .radius(Math.abs(Math.max(bbox.x, bbox.x2)))
               .stroke({ width: 1, color: '#F0FF0F' })
               .opacity(0)
-              .translate(0, 0);
+              .translate(0, 0)
 
             // 半圆的半径
-            const radius = 19.2;
+            const radius = 19.2
             // 上半圆路径
-            const pathDataUpper = [
-              'M',
-              -radius,
-              0,
-              'a',
-              radius,
-              radius,
-              '0 0 1',
-              2 * radius,
-              0,
-              'Z',
-            ].join(' ');
+            const pathDataUpper = ['M', -radius, 0, 'a', radius, radius, '0 0 1', 2 * radius, 0, 'Z'].join(' ')
 
             // 下半圆路径
-            const pathDataLower = [
-              'M',
-              -radius,
-              0,
-              'a',
-              radius,
-              radius,
-              '0 0 0',
-              2 * radius,
-              0,
-              'Z',
-            ].join(' ');
+            const pathDataLower = ['M', -radius, 0, 'a', radius, radius, '0 0 0', 2 * radius, 0, 'Z'].join(' ')
 
             const halfCircleUpper = SVG()
               .path(pathDataUpper)
               .fill(trainConfig_normalColor!)
               .stroke({ width: 1, color: '#FFFFFF', linecap: 'square' })
               .translate(0, 0)
-              .id(trainId + '_halfCircleUpper');
+              .id(trainId + '_halfCircleUpper')
             /**
              * TODO: 司机分层管理颜色
              */
@@ -1391,13 +1249,13 @@ export class D3DrawLine {
               .fill('#00FF00')
               .stroke({ width: 1, color: '#FFFFFF', linecap: 'square' })
               .translate(0, 0)
-              .id(trainId + '_halfCircleLower');
+              .id(trainId + '_halfCircleLower')
 
             const trainCircleGroup = SVG()
               .group()
               .attr('id', trainId + '_circle')
               .add(train_border)
-              .add(train_circle);
+              .add(train_circle)
 
             /** 列车号 */
             const trainNoText = SVG()
@@ -1409,7 +1267,7 @@ export class D3DrawLine {
                 anchor: 'middle',
               })
               .attr('class', 'train_num')
-              .translate(0, -3);
+              .translate(0, -3)
 
             /** 姓名 */
             const nameText = SVG()
@@ -1421,14 +1279,14 @@ export class D3DrawLine {
                 anchor: 'middle',
               })
               .attr('class', 'user')
-              .translate(0, 10);
+              .translate(0, 10)
 
-            const maxTextWidth = 2 * radius - 7;
+            const maxTextWidth = 2 * radius - 7
             if (trainNoText.bbox().width > maxTextWidth) {
-              trainNoText.scale(maxTextWidth / trainNoText.bbox().width, 1);
+              trainNoText.scale(maxTextWidth / trainNoText.bbox().width, 1)
             }
             if (nameText.bbox().width > maxTextWidth) {
-              nameText.scale(maxTextWidth / nameText.bbox().width, 1);
+              nameText.scale(maxTextWidth / nameText.bbox().width, 1)
             }
 
             const trainInfoGroup = SVG()
@@ -1437,10 +1295,10 @@ export class D3DrawLine {
               .add(halfCircleUpper)
               .add(halfCircleLower)
               .add(nameText)
-              .add(trainNoText);
+              .add(trainNoText)
 
             /** 添加到train 组中 */
-            trainItemGroup.add(trainCircleGroup).add(trainInfoGroup);
+            trainItemGroup.add(trainCircleGroup).add(trainInfoGroup)
 
             if (trainInfo.inTrouble) {
               /**
@@ -1448,7 +1306,7 @@ export class D3DrawLine {
                * 惊叹号❗️  展示ios信息
                * TODO: 等待验证
                */
-              const trainTroubleIcon = buildTrainTroubleIcon();
+              const trainTroubleIcon = buildTrainTroubleIcon()
               trainTroubleIcon.on('click', () => {
                 /** 展示ios信息 */
                 lineStore.setShowTrainIOSInfo({
@@ -1458,29 +1316,29 @@ export class D3DrawLine {
                     userName: driver_act,
                     trainNum: train_num_act,
                   },
-                });
-              });
-              trainTroubleIcon.translate(-15, -45);
-              trainItemGroup.add(trainTroubleIcon);
-              trainInfoGroup.translate(0, -8);
+                })
+              })
+              trainTroubleIcon.translate(-15, -45)
+              trainItemGroup.add(trainTroubleIcon)
+              trainInfoGroup.translate(0, -8)
             }
-            break;
+            break
           case 1:
             /** 列车图标 */
             const trainGroup_1 = SVG()
               .group()
               .scale(1)
-              .attr('id', trainId + '_circle');
+              .attr('id', trainId + '_circle')
 
             //未知，舒适，较拥挤和拥挤
 
             //未知,舒适,较拥挤,拥挤 ['#CCCCCC', '#99CC00', '#FFCC00', '#FF6666']
-            const colorList = ['#CCCCCC', '#1ca902', '#f9df2c', '#ea1e0d'];
+            const colorList = ['#CCCCCC', '#1ca902', '#f9df2c', '#ea1e0d']
 
             // 加载负载率颜色
-            let load_factor_color = colorList[0];
+            let load_factor_color = colorList[0]
             if (load_factor && load_factor > -1 && load_factor < 4) {
-              load_factor_color = colorList[load_factor];
+              load_factor_color = colorList[load_factor]
             }
 
             SVG()
@@ -1488,21 +1346,21 @@ export class D3DrawLine {
               .stroke({ width: 0 })
               .fill('#e2f0d9')
               .id(trainId + '_path3')
-              .addTo(trainGroup_1);
+              .addTo(trainGroup_1)
 
             SVG()
               .path('M.5,10.6h27.6s0-1.9,0-1.9H.5c0,.6,0,1.3,0,1.9Z')
               .stroke({ width: 0 })
               .fill(load_factor_color)
               .id(trainId + '_path1')
-              .addTo(trainGroup_1);
+              .addTo(trainGroup_1)
 
             SVG()
               .path('M.5,10.6h27.6s0-10.1,0-10.1H5.2C.7,2.5.5,7.1.5,10.6Z')
               .stroke({ color: '#232222', miterlimit: 10, width: 0.2 })
               .fill('none')
               .id(trainId + '_path2')
-              .addTo(trainGroup_1);
+              .addTo(trainGroup_1)
 
             // SVG().path("M28.49,9.11c0-.15,0-.3-.01-.46-.07-1.65-.38-3.94-1.47-5.53-1.9-2.78-3.42-2.87-3.42-2.87H.5v10.5h27.95s0-.03.01-.09c.01-.03.01-.07.01-.11,0-.12.01-.3.02-.52,0-.25,0-.56,0-.92ZM28.27,10.55H.7V.45h22.88c.09.01,1.51.21,3.26,2.78,1.06,1.55,1.37,3.79,1.44,5.42.04.88.01,1.58-.01,1.9Z")
             // .stroke({ color: "#3b3838", width: 0.4845 }).fill('#e2f0d9').id(trainId + '_path1').addTo(trainGroup_1);
@@ -1512,7 +1370,7 @@ export class D3DrawLine {
               .line(28, 0.5, 28, 10.6)
               .stroke({ color: '#232222', miterlimit: 10, width: 0.4 })
               .id(trainId + '_rect1')
-              .addTo(trainGroup_1);
+              .addTo(trainGroup_1)
 
             // TODELETE 暂时注释(需求层面，不需要列车帽子)
 
@@ -1525,8 +1383,8 @@ export class D3DrawLine {
             //   group: trainGroup_1
             // })
 
-            const train_bbox_height = trainGroup_1.bbox().height;
-            const train_bbox_width = trainGroup_1.bbox().width;
+            const train_bbox_height = trainGroup_1.bbox().height
+            const train_bbox_width = trainGroup_1.bbox().width
 
             // /** 列车号 */
             // const trainNoText_1 = SVG()
@@ -1542,9 +1400,9 @@ export class D3DrawLine {
             //   .translate(20,0.2);
 
             /** 当司机名字超过5个字，文字太长的时候缩小字号 */
-            let fontSize = 3;
+            let fontSize = 3
             if (useTrainText.length > 5) {
-              fontSize = 2.2;
+              fontSize = 2.2
             }
             /** 姓名 车次号 车号 列车上的文字 */
             const nameText_1 = SVG()
@@ -1557,7 +1415,7 @@ export class D3DrawLine {
               })
               .attr('class', 'user')
               .transform({ rotate: direction === 0 ? 180 : 0 })
-              .translate(13, train_bbox_height / 2 - 1.4);
+              .translate(13, train_bbox_height / 2 - 1.4)
 
             // 据最新需求不需要考虑列车号
             // const maxTextWidth_1 = 16;
@@ -1575,11 +1433,11 @@ export class D3DrawLine {
               .group()
               .attr('id', trainId + '_info')
               .scale(2)
-              .add(nameText_1);
+              .add(nameText_1)
             // .add(trainNoText_1);
 
             /** 添加到train 组中 */
-            trainItemGroup.add(trainGroup_1).add(trainInfoGroup_1);
+            trainItemGroup.add(trainGroup_1).add(trainInfoGroup_1)
 
             if (trainInfo.inTrouble) {
               /**
@@ -1587,7 +1445,7 @@ export class D3DrawLine {
                * 惊叹号❗️  展示ios信息
                * TODO: 等待验证
                */
-              const trainTroubleIcon = buildTrainTroubleIcon();
+              const trainTroubleIcon = buildTrainTroubleIcon()
               trainTroubleIcon.on('click', () => {
                 /** 展示ios信息 */
                 lineStore.setShowTrainIOSInfo({
@@ -1597,203 +1455,166 @@ export class D3DrawLine {
                     userName: driver_act,
                     trainNum: train_num_act,
                   },
-                });
-              });
-              trainTroubleIcon.translate(-6.5, -1);
-              trainTroubleIcon.scale(0.5);
-              trainTroubleIcon.rotate(direction === 0 ? 180 : 0);
-              trainItemGroup.add(trainTroubleIcon);
+                })
+              })
+              trainTroubleIcon.translate(-6.5, -1)
+              trainTroubleIcon.scale(0.5)
+              trainTroubleIcon.rotate(direction === 0 ? 180 : 0)
+              trainItemGroup.add(trainTroubleIcon)
             }
-            break;
+            break
           default:
-            break;
+            break
         }
 
-        draw_trainGroup.add(trainItemGroup);
+        draw_trainGroup.add(trainItemGroup)
       }
 
       /** SVGjs获取列车对象 */
-      const svgTrainGroup = SVG('#' + trainId);
-      const svgTrainCircleGroup = SVG('#' + trainId + '_circle');
-      const svgTrainInfoGroup = SVG('#' + trainId + '_info');
+      const svgTrainGroup = SVG('#' + trainId)
+      const svgTrainCircleGroup = SVG('#' + trainId + '_circle')
+      const svgTrainInfoGroup = SVG('#' + trainId + '_info')
 
       /** 防错！如果找不到列车就不继续了 */
       if (!svgTrainGroup) {
-        return;
+        return
       }
       /** 获得站内坐标 */
-      const InStationXY = this.trainInStationXY(train);
+      const InStationXY = this.trainInStationXY(train)
 
       /** 列车运动 */
       if (inStation) {
-        console.log(
-          `1、${trainId}站台内部停住`,
-          `员工：${userName.text},列车：${trainInfo.text}`
-        );
-        console.log(`2、${trainId}坐标`, `x${InStationXY.x},y${InStationXY.y}`);
+        console.log(`1、${trainId}站台内部停住`, `员工：${userName.text},列车：${trainInfo.text}`)
+        console.log(`2、${trainId}坐标`, `x${InStationXY.x},y${InStationXY.y}`)
 
         /** 在站台中了 */
 
         if (svgTrainGroup) {
           switch (trainViewType) {
             case 0:
-              svgTrainGroup.center(InStationXY.x, InStationXY.y);
+              svgTrainGroup.center(InStationXY.x, InStationXY.y)
 
               /** 严防魂飞魄散 2024-06-17 fix*/
-            svgTrainCircleGroup.rotate(
-              direction === 0 ? 180 : 0,
-              svgTrainCircleGroup.cx(),
-              svgTrainCircleGroup.cy(),
-              );
+              svgTrainCircleGroup.rotate(direction === 0 ? 180 : 0, svgTrainCircleGroup.cx(), svgTrainCircleGroup.cy())
 
-              break;
+              break
             case 1:
               svgTrainGroup.rotate(
                 direction === 0 ? 180 : 0,
                 InStationXY.x,
-                InStationXY.y +
-                  (direction === 0 ? 1 : -1) *
-                    (svgTrainGroup.bbox().height / 2 + 3)
-              );
+                InStationXY.y + (direction === 0 ? 1 : -1) * (svgTrainGroup.bbox().height / 2 + 3)
+              )
               svgTrainGroup.center(
                 InStationXY.x,
-                InStationXY.y +
-                  (direction === 0 ? 1 : -1) *
-                    (svgTrainGroup.bbox().height / 2 + 3)
-              );
+                InStationXY.y + (direction === 0 ? 1 : -1) * (svgTrainGroup.bbox().height / 2 + 3)
+              )
               // 列车放大 列车缩放 应用缩放 (放大 50%)
-              svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO);
+              svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO)
 
-              break;
+              break
             default:
-              break;
+              break
           }
 
           /** 列车颜色处理 */
-          this.setTrainColor(trainId, trainViewType, trainConfig_stopColor);
+          this.setTrainColor(trainId, trainViewType, trainConfig_stopColor)
         }
 
         /** 结束动画 */
-        svgTrainGroup.timeline().finish();
+        svgTrainGroup.timeline().finish()
 
         // 删除动画列表中符合的列车
-        this.animateList = this.animateList.filter(
-          (item) => !(item.trainId === trainId)
-        );
+        this.animateList = this.animateList.filter((item) => !(item.trainId === trainId))
       } else {
         /** 在区间 */
-        const { startPlatformCode, endPlatformCode } = train.relationInfo;
-        console.log(
-          `3、${trainId}起始站----->` + startPlatformCode,
-          '目标站----->' + endPlatformCode
-        );
+        const { startPlatformCode, endPlatformCode } = train.relationInfo
+        console.log(`3、${trainId}起始站----->` + startPlatformCode, '目标站----->' + endPlatformCode)
 
         if (startPlatformCode === endPlatformCode) {
-          console.warn(`${trainId}Warning 起始站和终点站一样，需要做处理`);
+          console.warn(`${trainId}Warning 起始站和终点站一样，需要做处理`)
           // return;
           /**直接原地 */
         }
 
         /** 列车颜色处理 */
         if (timeAlready > timeEstimateTime + trainTimeout * 1000) {
-          this.setTrainColor(trainId, trainViewType, trainConfig_delayColor!);
+          this.setTrainColor(trainId, trainViewType, trainConfig_delayColor!)
         } else {
-          this.setTrainColor(trainId, trainViewType, trainConfig_normalColor!);
+          this.setTrainColor(trainId, trainViewType, trainConfig_normalColor!)
         }
 
         /**log中记录区间移动的路径 */
-        const startPlatformInfo = this.circleList.find(
-          (circle) => circle.id === startPlatformCode,
-        );
-        const endPlatformInfo = this.circleList.find(
-          (circle) => circle.id === endPlatformCode,
-        );
+        const startPlatformInfo = this.circleList.find((circle) => circle.id === startPlatformCode)
+        const endPlatformInfo = this.circleList.find((circle) => circle.id === endPlatformCode)
         /**解决null导致的直接白屏问题 */
-        const startPlatformName = startPlatformInfo
-          ? startPlatformInfo.platformName
-          : null;
-        const endPlatformName = endPlatformInfo ? endPlatformInfo.platformName : null;
+        const startPlatformName = startPlatformInfo ? startPlatformInfo.platformName : null
+        const endPlatformName = endPlatformInfo ? endPlatformInfo.platformName : null
         console.log(
           `4、${trainId}站台区间移动`,
-          `员工：${userName.text},列车：${trainInfo.text}`,
+          `员工：${userName.text},列车：${trainInfo.text}`
           // ,
           //   `出发地：${startPlatformName}，目的地：${endPlatformName}`,
-        );
+        )
 
-        const platformInfo = this.getPlatformInfo(train);
+        const platformInfo = this.getPlatformInfo(train)
         if (platformInfo) {
-          const { startPlatformX, startPlatformY, endPlatformX, endPlatformY } =
-            platformInfo;
-          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList);
+          const { startPlatformX, startPlatformY, endPlatformX, endPlatformY } = platformInfo
+          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList)
 
-          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList);
+          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList)
 
           /** 新增加逻辑：确定合理的停车点，并裁剪edgeIds */
-          const lastEdgeSegment = routeEdgeList[routeEdgeList.length - 1];
-          const edgeIds = lastEdgeSegment.split(';');
+          const lastEdgeSegment = routeEdgeList[routeEdgeList.length - 1]
+          const edgeIds = lastEdgeSegment.split(';')
 
-          let parkingEdgeIndex = -1;
-          let parkingPoint = null;
+          let parkingEdgeIndex = -1
+          let parkingPoint = null
 
           for (let idx = edgeIds.length - 1; idx >= 0; idx--) {
-            const route = this.routeList.find(
-              (item) => item.edgeId === edgeIds[idx]
-            );
+            const route = this.routeList.find((item) => item.edgeId === edgeIds[idx])
             if (route) {
-              const { x1, y1, x2, y2 } = route;
-              const midpointX = (Number(x1) + Number(x2)) / 2;
-              const midpointY = (Number(y1) + Number(y2)) / 2;
+              const { x1, y1, x2, y2 } = route
+              const midpointX = (Number(x1) + Number(x2)) / 2
+              const midpointY = (Number(y1) + Number(y2)) / 2
 
-              const distance = Math.sqrt(
-                (midpointX - endPlatformX) ** 2 +
-                  (midpointY - endPlatformY) ** 2
-              );
+              const distance = Math.sqrt((midpointX - endPlatformX) ** 2 + (midpointY - endPlatformY) ** 2)
 
               if (distance > D3DrawLine.TRAIN_OFFSET_DISTANCE) {
-                parkingEdgeIndex = idx;
-                parkingPoint = { x: midpointX, y: midpointY };
-                break;
+                parkingEdgeIndex = idx
+                parkingPoint = { x: midpointX, y: midpointY }
+                break
               }
             }
           }
 
-          let updatedRouteEdgeList = [...routeEdgeList];
+          let updatedRouteEdgeList = [...routeEdgeList]
           if (parkingEdgeIndex >= 0) {
-            const newEdgeIds = edgeIds.slice(0, parkingEdgeIndex);
-            updatedRouteEdgeList[updatedRouteEdgeList.length - 1] =
-              newEdgeIds.join(';');
-            console.log(`更新后的routeEdgeList为:`, updatedRouteEdgeList);
-            console.log(`新的edgeIds为:`, newEdgeIds);
-            console.log(`找到的停车点为:`, parkingPoint);
+            const newEdgeIds = edgeIds.slice(0, parkingEdgeIndex)
+            updatedRouteEdgeList[updatedRouteEdgeList.length - 1] = newEdgeIds.join(';')
+            console.log(`更新后的routeEdgeList为:`, updatedRouteEdgeList)
+            console.log(`新的edgeIds为:`, newEdgeIds)
+            console.log(`找到的停车点为:`, parkingPoint)
           } else {
-            console.error(
-              `未找到符合条件的停车点，开头的路径点数小于4，不予绘制`
-            );
+            console.error(`未找到符合条件的停车点，开头的路径点数小于4，不予绘制`)
             /** 结束动画 */
-            svgTrainGroup.timeline().finish();
+            svgTrainGroup.timeline().finish()
             // 删除动画列表中符合的列车
-            this.animateList = this.animateList.filter(
-              (item) => !(item.trainId === trainId)
-            );
-            const train_item = trainInfoGroup.select(`#${trainId}`);
-            train_item.remove();
-            console.error(`⚠️列车[${trainId}] 严重错误，已移除！`);
-            return;
+            this.animateList = this.animateList.filter((item) => !(item.trainId === trainId))
+            const train_item = trainInfoGroup.select(`#${trainId}`)
+            train_item.remove()
+            console.error(`⚠️列车[${trainId}] 严重错误，已移除！`)
+            return
           }
 
           /** 新增加逻辑结束 */
 
           /**分段处理!!! */
 
-          let pointsList = new Array();
+          let pointsList = new Array()
 
-          for (
-            let eListIdx = 0;
-            eListIdx < updatedRouteEdgeList.length;
-            eListIdx++
-          ) {
-            const edgeIds = updatedRouteEdgeList[eListIdx].split(';');
-            let points = new Array();
+          for (let eListIdx = 0; eListIdx < updatedRouteEdgeList.length; eListIdx++) {
+            const edgeIds = updatedRouteEdgeList[eListIdx].split(';')
+            let points = new Array()
             /** 这里是起点位置 */
             if (eListIdx === 0) {
               /**添加起点站台 */
@@ -1810,40 +1631,32 @@ export class D3DrawLine {
 
               // points.push(departurePoint.x.toString(), departurePoint.y.toString());
 
-              points.push(startPlatformX.toString(), startPlatformY.toString());
+              points.push(startPlatformX.toString(), startPlatformY.toString())
             } else {
               /**添加线段起点 */
-              const route = this.routeList?.find(
-                (item) => item.edgeId === edgeIds[0]
-              );
+              const route = this.routeList?.find((item) => item.edgeId === edgeIds[0])
               if (!route) {
-                debugger;
-                console.error(
-                  `⚠️列车[${trainId}]严重错误，未找到edgeId${edgeIds}对应的路段`
-                );
+                // debugger;
+                console.error(`⚠️列车[${trainId}]严重错误，未找到edgeId${edgeIds}对应的路段`)
                 /** 结束动画 */
-                svgTrainGroup.timeline().finish();
+                svgTrainGroup.timeline().finish()
                 // 删除动画列表中符合的列车
-                this.animateList = this.animateList.filter(
-                  (item) => !(item.trainId === trainId)
-                );
-                const train_item = trainInfoGroup.select(`#${trainId}`);
-                train_item.remove();
-                console.error(`⚠️列车[${trainId}] 严重错误，已移除！`);
-                return;
+                this.animateList = this.animateList.filter((item) => !(item.trainId === trainId))
+                const train_item = trainInfoGroup.select(`#${trainId}`)
+                train_item.remove()
+                console.error(`⚠️列车[${trainId}] 严重错误，已移除！`)
+                return
               }
-              const { x1, y1, x2, y2 } = route;
-              console.log(
-                `6、${trainId}route:x1:${x1},y1:${y1},x2:${x2},y2:${y2}`
-              );
+              const { x1, y1, x2, y2 } = route
+              console.log(`6、${trainId}route:x1:${x1},y1:${y1},x2:${x2},y2:${y2}`)
 
               /**存在多段路情况 */
               if (direction === 0) {
                 /**此时起点上行取头 */
-                points.push(x1, y1);
+                points.push(x1, y1)
               } else {
                 /**此时起点下行取尾 */
-                points.push(x2, y2);
+                points.push(x2, y2)
               }
             }
 
@@ -1851,10 +1664,7 @@ export class D3DrawLine {
               /**多个路径情况 */
               for (let idx = 0; idx < edgeIds.length; idx++) {
                 /**添加终点站台 */
-                if (
-                  idx === edgeIds.length - 1 &&
-                  eListIdx === routeEdgeList.length - 1
-                ) {
+                if (idx === edgeIds.length - 1 && eListIdx === routeEdgeList.length - 1) {
                   /**若最后一端,不加线段坐标 */
                   /**单个路径|多个路径情况 */
 
@@ -1866,20 +1676,15 @@ export class D3DrawLine {
                     parkingPoint?.y,
                     direction,
                     `edgeId=${edgeIds[0]}`
-                  );
+                  )
 
                   if (validatedPoint) {
-                    points.push(
-                      validatedPoint[0].toString(),
-                      validatedPoint[1].toString()
-                    );
+                    points.push(validatedPoint[0].toString(), validatedPoint[1].toString())
                   }
                 } else {
                   /**非最后一段，正常处理!!! */
                   try {
-                    const { x1, y1, x2, y2 } = this.routeList.find(
-                      (item) => item.edgeId === edgeIds[idx]
-                    );
+                    const { x1, y1, x2, y2 } = this.routeList.find((item) => item.edgeId === edgeIds[idx])
 
                     if (direction === 0) {
                       /**上行取尾 */
@@ -1890,12 +1695,9 @@ export class D3DrawLine {
                         y2,
                         direction,
                         `edgeId=${edgeIds[0]}`
-                      );
+                      )
                       if (validatedPoint) {
-                        points.push(
-                          validatedPoint[0].toString(),
-                          validatedPoint[1].toString()
-                        );
+                        points.push(validatedPoint[0].toString(), validatedPoint[1].toString())
                       }
                     } else {
                       /**下行取头 */
@@ -1905,19 +1707,13 @@ export class D3DrawLine {
                         y1,
                         direction,
                         `edgeId=${edgeIds[0]}`
-                      );
+                      )
                       if (validatedPoint) {
-                        points.push(
-                          validatedPoint[0].toString(),
-                          validatedPoint[1].toString()
-                        );
+                        points.push(validatedPoint[0].toString(), validatedPoint[1].toString())
                       }
                     }
                   } catch (error) {
-                    console.error(
-                      'TODO: this.routeList中没有找到对应的edgeIds：',
-                      edgeIds[idx],
-                    );
+                    console.error('TODO: this.routeList中没有找到对应的edgeIds：', edgeIds[idx])
                   }
                 }
 
@@ -1926,73 +1722,61 @@ export class D3DrawLine {
             }
 
             if (points.length >= 4) {
-              const cleanedPoints = [];
-              let i = 0;
+              const cleanedPoints = []
+              let i = 0
 
               while (i < points.length) {
-                const x = points[i];
-                const y = points[i + 1];
+                const x = points[i]
+                const y = points[i + 1]
 
                 // 检查后面是否还有连续相同的 (x, y)
-                let j = i + 2;
-                while (
-                  j < points.length &&
-                  points[j] === x &&
-                  points[j + 1] === y
-                ) {
-                  j += 2;
+                let j = i + 2
+                while (j < points.length && points[j] === x && points[j + 1] === y) {
+                  j += 2
                 }
 
                 // 不管重复几次，只保留一组
-                cleanedPoints.push(x, y);
+                cleanedPoints.push(x, y)
 
-                i = j;
+                i = j
               }
 
               if (cleanedPoints.length >= 4) {
-                pointsList.push(cleanedPoints);
+                pointsList.push(cleanedPoints)
               } else {
-                console.error(
-                  `以edgeId=${edgeIds[0]}开头的路径点数小于4（去重后），不予绘制`
-                );
+                console.error(`以edgeId=${edgeIds[0]}开头的路径点数小于4（去重后），不予绘制`)
                 /** 结束动画 */
-                svgTrainGroup.timeline().finish();
+                svgTrainGroup.timeline().finish()
                 // 删除动画列表中符合的列车
-                this.animateList = this.animateList.filter(
-                  (item) => !(item.trainId === trainId)
-                );
-                const train_item = trainInfoGroup.select(`#${trainId}`);
-                train_item.remove();
-                console.error(`⚠️列车[${trainId}] 严重错误，已移除！`);
-                return;
+                this.animateList = this.animateList.filter((item) => !(item.trainId === trainId))
+                const train_item = trainInfoGroup.select(`#${trainId}`)
+                train_item.remove()
+                console.error(`⚠️列车[${trainId}] 严重错误，已移除！`)
+                return
               }
             } else {
-              console.error(
-                `以edgeId=${edgeIds[0]}开头的路径点数小于4，不予绘制`
-              );
+              console.error(`以edgeId=${edgeIds[0]}开头的路径点数小于4，不予绘制`)
               /** 结束动画 */
-              svgTrainGroup.timeline().finish();
+              svgTrainGroup.timeline().finish()
               // 删除动画列表中符合的列车
-              this.animateList = this.animateList.filter(
-                (item) => !(item.trainId === trainId)
-              );
-              const train_item = trainInfoGroup.select(`#${trainId}`);
-              train_item.remove();
-              console.error(`⚠️列车[${trainId}] 严重错误，已移除！`);
+              this.animateList = this.animateList.filter((item) => !(item.trainId === trainId))
+              const train_item = trainInfoGroup.select(`#${trainId}`)
+              train_item.remove()
+              console.error(`⚠️列车[${trainId}] 严重错误，已移除！`)
 
-              return;
+              return
             }
           }
 
-          console.log(`7、${trainId}运行路径基点points:`, pointsList);
+          console.log(`7、${trainId}运行路径基点points:`, pointsList)
 
           const trainRunner: any = this.animateList.find((item: any) => {
             return (
               item.trainId === trainId &&
               item.startPlatformCode === startPlatformCode &&
               item.endPlatformCode === endPlatformCode
-            );
-          });
+            )
+          })
 
           /**绘制动画 */
           if (trainRunner) {
@@ -2001,22 +1785,19 @@ export class D3DrawLine {
               `${trainId}起始站->` + startPlatformCode,
               '目标站->' + endPlatformCode,
               '动画已经存在，不再重复启动'
-            );
+            )
 
             if (Number(timeAlready) > 0) {
-              const time =
-                timeAlready > timeEstimateTime ? timeEstimateTime : timeAlready;
-              trainRunner.svgRunner?.time(time);
+              const time = timeAlready > timeEstimateTime ? timeEstimateTime : timeAlready
+              trainRunner.svgRunner?.time(time)
             }
 
-            const isDone = trainRunner?.svgRunner?.done;
+            const isDone = trainRunner?.svgRunner?.done
             if (isDone) {
-              console.log(`${trainId}动画已结束`);
+              console.log(`${trainId}动画已结束`)
               /**删除动画列表中符合的列车 */
-              this.animateList = this.animateList.filter(
-                (item) => item.trainId != trainId
-              );
-              console.log('现存动画列表:', this.animateList);
+              this.animateList = this.animateList.filter((item) => item.trainId != trainId)
+              console.log('现存动画列表:', this.animateList)
             }
           } else {
             /**车到起点 */
@@ -2024,38 +1805,32 @@ export class D3DrawLine {
               switch (trainViewType) {
                 case 0:
                   /** circle中心并非train中心，不能让circle走丢了 2024-06-17 fix*/
-                  svgTrainGroup.center(startPlatformX, startPlatformY);
-                  break;
+                  svgTrainGroup.center(startPlatformX, startPlatformY)
+                  break
                 case 1:
                   svgTrainGroup.center(
                     startPlatformX,
-                    startPlatformY +
-                      (direction === 0 ? 1 : -1) *
-                        (svgTrainGroup.bbox().height / 2 + 3)
-                  );
+                    startPlatformY + (direction === 0 ? 1 : -1) * (svgTrainGroup.bbox().height / 2 + 3)
+                  )
                   // 列车放大 列车缩放 应用缩放 (放大 50%)
-                  svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO);
-                  break;
+                  svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO)
+                  break
                 default:
-                  break;
+                  break
               }
             }
 
             /**生成路径 */
-            let pathstr = '';
+            let pathstr = ''
             pointsList.forEach((points, index) => {
-              const path =
-                'M' +
-                points.slice(0, 2).join(',') +
-                'L' +
-                points.slice(2).join(',');
-              pathstr += path;
-            });
+              const path = 'M' + points.slice(0, 2).join(',') + 'L' + points.slice(2).join(',')
+              pathstr += path
+            })
 
-            console.log(`8、${trainId}生成路径`, pathstr);
+            console.log(`8、${trainId}生成路径`, pathstr)
 
             /** 编排动画 */
-            const pathProperties = new svgPathProperties(pathstr);
+            const pathProperties = new svgPathProperties(pathstr)
             /**开始运动 */
             const svgRunner = svgTrainGroup
               .animate({
@@ -2068,50 +1843,47 @@ export class D3DrawLine {
               })
               .ease('-')
               .during(function (pos: any, morph: any, eased: any) {
-                const lengthAtPos = pos * pathProperties.getTotalLength();
-                let point = pathProperties.getPointAtLength(lengthAtPos);
-                const tangent = pathProperties.getTangentAtLength(lengthAtPos);
-                let angle: number = Math.atan2(tangent.y, tangent.x) * (180 / Math.PI);
+                const lengthAtPos = pos * pathProperties.getTotalLength()
+                let point = pathProperties.getPointAtLength(lengthAtPos)
+                const tangent = pathProperties.getTangentAtLength(lengthAtPos)
+                let angle: number = Math.atan2(tangent.y, tangent.x) * (180 / Math.PI)
 
-                const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+                const angles = [0, 45, 90, 135, 180, 225, 270, 315]
 
                 for (let a of angles) {
                   if (Math.abs(Math.abs(angle) - a) <= 15) {
-                    angle = angle > 0 ? a : -a;
+                    angle = angle > 0 ? a : -a
                   }
                 }
                 if (svgTrainGroup) {
                   switch (trainViewType) {
                     case 0:
-                      svgTrainInfoGroup.center(point.x, point.y);
-                      svgTrainCircleGroup.center(point.x, point.y);
-                    svgTrainCircleGroup.transform({ rotate: 180 + angle });
-                      break;
+                      svgTrainInfoGroup.center(point.x, point.y)
+                      svgTrainCircleGroup.center(point.x, point.y)
+                      svgTrainCircleGroup.transform({ rotate: 180 + angle })
+                      break
                     case 1:
                       svgTrainGroup.center(
                         point.x,
-                        point.y +
-                          (direction === 0 ? 1 : -1) *
-                            (svgTrainGroup.bbox().height / 2 + 3)
-                      );
-                      svgTrainGroup.transform({ rotate: 180 + angle });
+                        point.y + (direction === 0 ? 1 : -1) * (svgTrainGroup.bbox().height / 2 + 3)
+                      )
+                      svgTrainGroup.transform({ rotate: 180 + angle })
                       // 列车放大 列车缩放 应用缩放 (放大 50%)
-                      svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO);
-                      break;
+                      svgTrainGroup.scale(D3DrawLine.TRAIN_SCALE_RATIO)
+                      break
                     default:
-                      break;
+                      break
                   }
                 }
-              });
+              })
 
             // const timeline = new Timeline();
             // timeline.schedule(svgRunner,0,'now');
             // timeline.play();
             if (Number(timeAlready) > 0) {
-              const time =
-                timeAlready > timeEstimateTime ? timeEstimateTime : timeAlready;
-              svgTrainGroup.timeline().play();
-              svgRunner.time(time);
+              const time = timeAlready > timeEstimateTime ? timeEstimateTime : timeAlready
+              svgTrainGroup.timeline().play()
+              svgRunner.time(time)
             }
 
             if (timeAlready <= timeEstimateTime) {
@@ -2121,25 +1893,23 @@ export class D3DrawLine {
                 startPlatformCode: startPlatformCode,
                 endPlatformCode: endPlatformCode,
                 svgRunner: svgRunner,
-              });
+              })
             }
           }
-          console.log(
-            `10、${trainId} 已运行 ${timeAlready}ms, 总时间 ${timeEstimateTime}ms`
-          );
+          console.log(`10、${trainId} 已运行 ${timeAlready}ms, 总时间 ${timeEstimateTime}ms`)
         } //end of:'if(platformInfo)'
       }
 
       /** 列车点击监听 */
-      SVG('#' + trainId + '_circle').on('click', this.listenTrainMouseDown);
-      SVG('#' + trainId + '_info').on('click', this.listenTrainMouseDown);
-    });
+      SVG('#' + trainId + '_circle').on('click', this.listenTrainMouseDown)
+      SVG('#' + trainId + '_info').on('click', this.listenTrainMouseDown)
+    })
 
     /**
      * TODO: 执行绘制车站喇叭，等待验证，暂时注释
      */
-    this.drawStationEarlyWarn();
-  };
+    this.drawStationEarlyWarn()
+  }
 
   /**
    * @function
@@ -2147,30 +1917,30 @@ export class D3DrawLine {
    */
   drawStationEarlyWarn = () => {
     /** 移除喇叭组 */
-    d3.select(`#earlyWarnGroup`).remove();
+    d3.select(`#earlyWarnGroup`).remove()
     /** 重新添加 */
-    this.metroGroup.append('g').attr('id', 'earlyWarnGroup');
+    this.metroGroup.append('g').attr('id', 'earlyWarnGroup')
 
-    const earlyWarnGroup = SVG('#earlyWarnGroup');
+    const earlyWarnGroup = SVG('#earlyWarnGroup')
     this.circleList.forEach((station) => {
       const earlyWarnIconInfo = buildEarlyWarnIcon({
         earlyWarnList: lineStore.earlyWarnList,
         station,
-      });
+      })
 
       if (earlyWarnIconInfo) {
-        earlyWarnIconInfo.speakerIcon.translate(-15, -15);
+        earlyWarnIconInfo.speakerIcon.translate(-15, -15)
         earlyWarnIconInfo.speakerIcon.on('click', () => {
           lineStore.setShowEarlyWarnInfo({
             show: true,
             payload: earlyWarnIconInfo.contents,
-          });
-        });
+          })
+        })
 
-        earlyWarnGroup.add(earlyWarnIconInfo.speakerIcon);
+        earlyWarnGroup.add(earlyWarnIconInfo.speakerIcon)
       }
-    });
-  };
+    })
+  }
 
   /**
    * @function
@@ -2179,30 +1949,26 @@ export class D3DrawLine {
    * @returns
    */
   getPlatformInfo = (train: any) => {
-    const { relationInfo, direction, trainOtherInfo } = train;
+    const { relationInfo, direction, trainOtherInfo } = train
     /** 起始站台 终点站台 */
-    const { startPlatformCode, endPlatformCode } = relationInfo;
-    const startPlatformInfo = this.circleList.find(
-      (circle) => circle.id === startPlatformCode
-    );
-    const endPlatformInfo = this.circleList.find(
-      (circle) => circle.id === endPlatformCode
-    );
+    const { startPlatformCode, endPlatformCode } = relationInfo
+    const startPlatformInfo = this.circleList.find((circle) => circle.id === startPlatformCode)
+    const endPlatformInfo = this.circleList.find((circle) => circle.id === endPlatformCode)
     /** 起始/终点的x/y坐标 */
-    let startPlatformX, startPlatformY, endPlatformX, endPlatformY;
+    let startPlatformX, startPlatformY, endPlatformX, endPlatformY
 
     try {
-      startPlatformX = Number(startPlatformInfo.cx);
-      startPlatformY = Number(startPlatformInfo.cy);
-      endPlatformX = Number(endPlatformInfo.cx);
-      endPlatformY = Number(endPlatformInfo.cy);
+      startPlatformX = Number(startPlatformInfo.cx)
+      startPlatformY = Number(startPlatformInfo.cy)
+      endPlatformX = Number(endPlatformInfo.cx)
+      endPlatformY = Number(endPlatformInfo.cy)
 
       return {
         startPlatformX,
         startPlatformY,
         endPlatformX,
         endPlatformY,
-      };
+      }
     } catch (error) {
       console.error(`${train.trainId}错误信息:可能startPlatformCode或者endPlatformCode没有找到对应的PlatformInfo
           startPlatformInfo: ${startPlatformInfo}
@@ -2211,11 +1977,11 @@ export class D3DrawLine {
           endPlatformCode: ${endPlatformCode}
           destination: ${trainOtherInfo.destination}
           recent_point ${trainOtherInfo.recent_point}
-        `);
+        `)
 
-      return null;
+      return null
     }
-  };
+  }
 
   /**
    * @function
@@ -2224,26 +1990,25 @@ export class D3DrawLine {
    * @returns
    */
   trainInStationXY = (train: any) => {
-    const platformInfo = this.getPlatformInfo(train);
+    const platformInfo = this.getPlatformInfo(train)
 
     if (!platformInfo) {
       /** TODO: 没有对应的坐标，需要给予特别的值 */
-      console.warn(`${train.trainId}没有对应的坐标,调整为x: 0,y: 0`);
+      console.warn(`${train.trainId}没有对应的坐标,调整为x: 0,y: 0`)
       return {
         x: -1000,
         y: -1000,
-      };
+      }
     }
 
-    const { startPlatformX, startPlatformY, endPlatformX, endPlatformY } =
-      platformInfo;
+    const { startPlatformX, startPlatformY, endPlatformX, endPlatformY } = platformInfo
     // const { direction } = train;
 
     return {
       x: Number(startPlatformX),
       y: Number(startPlatformY),
-    };
-  };
+    }
+  }
 
   /**
    * @function
@@ -2252,14 +2017,14 @@ export class D3DrawLine {
    * @returns
    */
   getTrainInStationPlatformCode = (train: any) => {
-    const platformInfo = this.getPlatformInfo(train);
+    const platformInfo = this.getPlatformInfo(train)
 
-    const { relationInfo, direction, trainOtherInfo } = train;
+    const { relationInfo, direction, trainOtherInfo } = train
     /** 起始站台 终点站台 */
-    const { startPlatformCode, endPlatformCode } = relationInfo;
+    const { startPlatformCode, endPlatformCode } = relationInfo
 
-    return startPlatformCode;
-  };
+    return startPlatformCode
+  }
 
   /**
    * @function
@@ -2603,14 +2368,14 @@ export class D3DrawLine {
    */
   listenYardMouseDown = () => {
     this.yardGroup!.on('mouseover', (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      const id = target.id;
+      const target = event.target as HTMLElement
+      const id = target.id
       this.eventEmit.publish(EventEmitEnum.MOUSEMOVEYARDSTATION, {
         action: EventEmitEnum.MOUSEMOVEYARDSTATION,
         payload: id,
-      });
-    });
-  };
+      })
+    })
+  }
 
   /**
    * @function
@@ -2618,14 +2383,14 @@ export class D3DrawLine {
    */
   listenStationMouseDown = () => {
     this.stationsGroup!.on('mouseover', (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      const id = target.parentElement?.id;
+      const target = event.target as HTMLElement
+      const id = target.parentElement?.id
       this.eventEmit.publish(EventEmitEnum.MOUSEMOVELINESTATION, {
         action: EventEmitEnum.MOUSEMOVELINESTATION,
         payload: id,
-      });
-    });
-  };
+      })
+    })
+  }
 
   /**
    * @function
@@ -2633,14 +2398,14 @@ export class D3DrawLine {
    */
   listenIconMouseDown = () => {
     this.iconGroup!.on('mouseover', (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      const id = target.id;
+      const target = event.target as HTMLElement
+      const id = target.id
       this.eventEmit.publish(EventEmitEnum.MOUSEMOVELINESTATION, {
         action: EventEmitEnum.MOUSEMOVELINESTATION,
         payload: id,
-      });
-    });
-  };
+      })
+    })
+  }
 
   /**
    * @function
@@ -2648,7 +2413,7 @@ export class D3DrawLine {
    * @param lineCode
    */
   updateLineCode(lineCode: string) {
-    this.lineCode = lineCode;
+    this.lineCode = lineCode
   }
 
   /**
@@ -2658,31 +2423,30 @@ export class D3DrawLine {
    * @param trainGroup
    */
   listenTrainMouseDown: EventListener = (event: Event): void => {
-    const target = event.target as HTMLElement;
-    const trainList = d3.selectAll(`.${trainItemClassName}`);
+    const target = event.target as HTMLElement
+    const trainList = d3.selectAll(`.${trainItemClassName}`)
     const isInRangeTarget: any = trainList.nodes().find((trainNode) => {
-      const trainDom = trainNode as HTMLElement;
-      return trainDom.contains(target);
-    });
+      const trainDom = trainNode as HTMLElement
+      return trainDom.contains(target)
+    })
 
     if (!target && isInRangeTarget) {
-      return;
+      return
     }
 
-    const userInfo = isInRangeTarget.getAttribute('userInfo') || '';
+    const userInfo = isInRangeTarget.getAttribute('userInfo') || ''
     // const circleDom = isInRangeTarget.childNodes[0];
     // const xVal = circleDom?.getAttribute('cx') || event.offsetX;
     // const yVal = circleDom?.getAttribute('cy') || event.offsetY;
 
-    const { userCode, userName, trainNum, trainNumber, loadFactor } =
-      JSON.parse(userInfo);
+    const { userCode, userName, trainNum, trainNumber, loadFactor } = JSON.parse(userInfo)
 
     /**
      * TODO: 临时措施,若无正确司机用户名，不请求接口
      */
     if (userCode.endsWith('d')) {
-      console.warn('userCode' + userCode + '疑似有误');
-      return;
+      console.warn('userCode' + userCode + '疑似有误')
+      return
     }
 
     /** 全局展示司机信息 */
@@ -2695,7 +2459,7 @@ export class D3DrawLine {
         trainNumber,
         loadFactor,
       },
-    });
+    })
     /**
      * TODO: 调用接口获取信息数据
      */
@@ -2762,7 +2526,7 @@ export class D3DrawLine {
     //   );
     // });
     // });
-  };
+  }
 
   /**
    * @function
@@ -2770,18 +2534,18 @@ export class D3DrawLine {
    */
   listenTotalSvgClick = () => {
     document.addEventListener('click', (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      const trainList = d3.selectAll(`.${trainItemClassName}`);
+      const target = event.target as HTMLElement
+      const trainList = d3.selectAll(`.${trainItemClassName}`)
       const isInRangeTarget: any = trainList.nodes().find((trainNode) => {
-        const trainDom = trainNode as HTMLElement;
-        return trainDom.contains(target);
-      });
+        const trainDom = trainNode as HTMLElement
+        return trainDom.contains(target)
+      })
 
       if (!isInRangeTarget) {
         // this.hiddenPersonInfo();
       }
-    });
-  };
+    })
+  }
 
   /**
    * @function
@@ -2789,22 +2553,19 @@ export class D3DrawLine {
    * @param plateFormInfo
    */
   locatePlateForm = (plateFormInfo: any) => {
-    const { cx, cy } = plateFormInfo;
+    const { cx, cy } = plateFormInfo
     console.log(cx, cy, 'plateFormInfo')
 
     /** 放大比例 */
-    const scale = 3;
+    const scale = 3
     /** 距离X轴左侧位置 */
-    const locateDir = cx - 300;
+    const locateDir = cx - 300
     /** 距离Y轴下面位置 */
-    const offsetY = getYCoordinate(cy);
+    const offsetY = getYCoordinate(cy)
     this.zoomEvent!.transition()
       .duration(250)
-      .call(
-        this.zoom!.transform,
-        d3.zoomIdentity.translate((0 - locateDir) * scale, offsetY).scale(scale)
-      );
-  };
+      .call(this.zoom!.transform, d3.zoomIdentity.translate((0 - locateDir) * scale, offsetY).scale(scale))
+  }
 
   /**
    * @function
@@ -2813,31 +2574,28 @@ export class D3DrawLine {
    */
   locateTrain = (train: any) => {
     /** 放大比例 */
-    const scale = 3;
+    const scale = 3
     /** 列车当前坐标从SVG获取 */
     if (!train) {
-      return;
+      return
     }
     // const { trainId } = train;
-    const train_svg = SVG('#' + train.trainId);
+    const train_svg = SVG('#' + train.trainId)
     if (!train_svg) {
-      return;
+      return
     }
-    const cx = train_svg.cx();
-    const cy = train_svg.cy();
+    const cx = train_svg.cx()
+    const cy = train_svg.cy()
 
     /** 距离X轴左侧位置 */
-    const locateDir = cx - 300;
+    const locateDir = cx - 300
     /** 距离Y轴下面位置 */
-    const offsetY = getYCoordinate(cy);
+    const offsetY = getYCoordinate(cy)
 
     this.zoomEvent!.transition()
       .duration(250)
-      .call(
-        this.zoom!.transform,
-        d3.zoomIdentity.translate((0 - locateDir) * scale, offsetY).scale(scale)
-      );
-  };
+      .call(this.zoom!.transform, d3.zoomIdentity.translate((0 - locateDir) * scale, offsetY).scale(scale))
+  }
 
   /**
    * @function
