@@ -2,7 +2,7 @@
  * @Author: 问治瑄 wikxuan@163.com
  * @Date: 2025-03-20 14:09:26
  * @LastEditors: 问治瑄 wikxuan@163.com
- * @LastEditTime: 2025-05-29 10:02:36
+ * @LastEditTime: 2025-06-10 17:02:00
  * @FilePath: /collaborative-screen/.umirc.ts
  * @Description:
  *
@@ -48,21 +48,21 @@ export default defineConfig({
       PUBLIC_PATH: '/',
       //   PROXY_URL: 'http://52.83.93.153:4189/prod-api', //'https://sc2.microspicy.com:8077/prod-api',
       //   PROXY_URL: 'http://10.10.20.13:4188/prod-api', //'https://sc2.microspicy.com:8077/prod-api', //'http://dev.unint32.com/prod-api'
-      PROXY_URL: 'http://172.19.200.45/prod-api',
+      PROXY_URL: 'http://172.19.200.33:4188/prod-api',
     },
   },
   proxy: {
     '/prod-api': {
       //   target: 'http://52.83.93.153:4189/prod-api',
       //   target: 'http://10.10.20.13:4188/prod-api',
-      target: 'http://172.19.200.45/prod-api',
+      target: 'http://172.19.200.33:4188/prod-api',
       changeOrigin: true,
       pathRewrite: { '^/prod-api': '' },
     },
     '/API': {
       // target: 'http://172.19.200.24:54392/API',
       //   target: 'http://10.10.20.13:4188/prod-api',
-      target: 'http://172.19.200.45/prod-api',
+      target: 'http://172.19.200.33:4188/prod-api',
       changeOrigin: true,
       pathRewrite: { '^/API': '' },
     },
