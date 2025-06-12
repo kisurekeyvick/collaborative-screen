@@ -7,7 +7,13 @@ import { lineApi, api } from '@/api'
 import SvgPersonInfoTrain from '@/assets/img/collaborative/svg-personInfo-train.png'
 import { observer } from 'mobx-react-lite'
 import { CloseCircleOutlined } from '@ant-design/icons'
-import { user_status_display, skill_level_display, star_rating_display, management_level_display } from './config'
+import {
+  user_status_display,
+  skill_level_display,
+  star_rating_display,
+  management_level_display,
+  videoPull,
+} from './config'
 import './index.scss'
 import TextArea from 'antd/lib/input/TextArea'
 import dayjs from 'dayjs'
@@ -176,10 +182,10 @@ const LineDriverInfo: FC<IProps> = (props) => {
     let userName = payload?.userCode
     let query = { userName: userName }
     let respone = await lineApi.sendVideoPullPush(query)
+    let lineCode: string = lineStore.lineCode
+    let url = videoPull[lineCode]
     if (respone.code == 200) {
-      window.open(
-        `https://172.19.200.30:58003/#/admin_login?user_name=stdtadmin001&login_key=c3RkdGFkbWluMDAxU2dAMDA2ODY=`
-      )
+      window.open(url)
     }
   }
   /**

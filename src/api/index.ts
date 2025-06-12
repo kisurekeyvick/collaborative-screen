@@ -70,7 +70,7 @@ export const api = {
   // getTrainDisplaySetting
   getLineSetting: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/position/display/displaySetting`,
+      url: `/prod-api/displayDataSupport/display/displaySetting`,
       method: 'GET',
       data: {
         line: getDefaultParams().lineCode,
@@ -178,7 +178,7 @@ export const api = {
   /** 今日当班 */
   getDutyList: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/position/display/dutyList`,
+      url: `/prod-api/displayDataSupport/display/dutyList`,
       method: 'GET',
       data: {
         ...getDefaultParams(),
@@ -553,7 +553,7 @@ export const lineApi = {
   /** 加载车辆状态列表 */
   loadVehicleStatus: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/position/display/vehicleStatus`,
+      url: `/prod-api/displayDataSupport/display/vehicleStatus`,
       method: 'GET',
       data: {
         line: getDefaultParams().lineCode,
@@ -567,7 +567,7 @@ export const lineApi = {
   /** 加载车站状态列表 */
   loadStationStatus: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/position/display/stationStatus`,
+      url: `/prod-api/displayDataSupport/display/stationStatus`,
       method: 'GET',
       data: {
         lineCode: getDefaultParams().lineCode,
@@ -651,7 +651,7 @@ export const lineApi = {
   /** 车库的司机 */
   yardDriverStatus: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/position/display/yardDriverStatus`,
+      url: `/prod-api/displayDataSupport/display/yardDriverStatus`,
       method: 'GET',
       data: {
         // ...params(),
@@ -663,7 +663,7 @@ export const lineApi = {
   /** 车站的司机 */
   waitingDriverStatus: (params: Partial<IRequestParmas> = {}) => {
     Object.assign(params, {
-      url: `/prod-api/position/display/waitingDriverStatus`,
+      url: `/prod-api/displayDataSupport/display/waitingDriverStatus`,
       method: 'GET',
       data: {
         // ...getDefaultParams(),

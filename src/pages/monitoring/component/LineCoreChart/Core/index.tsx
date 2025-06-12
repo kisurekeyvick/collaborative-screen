@@ -198,9 +198,9 @@ const Core: FC<IProps> = (props: IProps) => {
 
     if (newTrainStatusList.length === 0) {
       console.warn(
-        `缺少数据,请检查数据库数据，当前接口：prod-api/position/display/vehicleStatus  返回的数据为：`,
-        JSON.stringify(trainStatusList),
-      );
+        `缺少数据,请检查数据库数据，当前接口：prod-api/displayDataSupport/display/vehicleStatus  返回的数据为：`,
+        JSON.stringify(trainStatusList)
+      )
     }
 
     /** 

@@ -2,7 +2,7 @@
  * @Author: 问治瑄 wikxuan@163.com
  * @Date: 2025-02-05 11:08:38
  * @LastEditors: 问治瑄 wikxuan@163.com
- * @LastEditTime: 2025-05-27 13:35:52
+ * @LastEditTime: 2025-06-09 15:07:12
  * @FilePath: /collaborative-screen/src/pages/login/QuickLogin.tsx
  * @Description:
  *
@@ -49,10 +49,10 @@ const QuickLogin: FC = () => {
     const lineCode = getHashQuery('lineCode')
     const redirect = getHashQuery('redirect')
     const displayToken = getHashQuery('displayToken')
-    console.log(oldUrlToken, 'oldUrlToken')
-    console.log(newUrlToken, 'newUrlToken')
-    console.log(lineCode, 'lineCode')
-    console.log(displayToken, 'displayToken')
+    // console.log(oldUrlToken, 'oldUrlToken')
+    // console.log(newUrlToken, 'newUrlToken')
+    // console.log(lineCode, 'lineCode')
+    // console.log(displayToken, 'displayToken')
     urlToken && appStore.setToken(urlToken, true)
     displayToken && appStore.setDisplayToken(displayToken)
     if (lineCode) {
