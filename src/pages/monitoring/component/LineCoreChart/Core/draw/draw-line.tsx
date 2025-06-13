@@ -1146,7 +1146,7 @@ export class D3DrawLine {
         direction,
         trainId,
       } = train
-      console.log(train, 'traintraintrain')
+      //   console.log(train, 'traintraintrain')
 
       // const combineUserName = { ...trainData.userName, ...userName };
       // const combineTrainInfo = { ...trainData.trainInfo, ...trainInfo };
