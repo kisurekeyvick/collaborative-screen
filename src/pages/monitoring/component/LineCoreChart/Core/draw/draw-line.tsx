@@ -1146,10 +1146,12 @@ export class D3DrawLine {
         direction,
         trainId,
       } = train
+      console.log(train, 'traintraintrain')
+
       // const combineUserName = { ...trainData.userName, ...userName };
       // const combineTrainInfo = { ...trainData.trainInfo, ...trainInfo };
 
-      const { train_num_act, driver_act_code, driver_act, load_factor, train_number } = train.trainOtherInfo
+      const { train_num_act, driver_act_code, driver_act, load_factor, train_number, mode } = train.trainOtherInfo
 
       const { endPlatformCode } = train.relationInfo
       if (endPlatformCode.endsWith('DW') && direction === 0) {
@@ -1180,6 +1182,7 @@ export class D3DrawLine {
               trainNum: train_num_act,
               trainNumber: train_number,
               loadFactor: load_factor,
+              mode,
             })
           )
           .attr('style', 'cursor: pointer')
@@ -1315,6 +1318,7 @@ export class D3DrawLine {
                     userCode: driver_act_code,
                     userName: driver_act,
                     trainNum: train_num_act,
+                    mode,
                   },
                 })
               })
@@ -1454,6 +1458,7 @@ export class D3DrawLine {
                     userCode: driver_act_code,
                     userName: driver_act,
                     trainNum: train_num_act,
+                    mode,
                   },
                 })
               })
@@ -1484,8 +1489,8 @@ export class D3DrawLine {
 
       /** 列车运动 */
       if (inStation) {
-        console.log(`1、${trainId}站台内部停住`, `员工：${userName.text},列车：${trainInfo.text}`)
-        console.log(`2、${trainId}坐标`, `x${InStationXY.x},y${InStationXY.y}`)
+        // console.log(`1、${trainId}站台内部停住`, `员工：${userName.text},列车：${trainInfo.text}`)
+        // console.log(`2、${trainId}坐标`, `x${InStationXY.x},y${InStationXY.y}`)
 
         /** 在站台中了 */
 
@@ -1528,7 +1533,7 @@ export class D3DrawLine {
       } else {
         /** 在区间 */
         const { startPlatformCode, endPlatformCode } = train.relationInfo
-        console.log(`3、${trainId}起始站----->` + startPlatformCode, '目标站----->' + endPlatformCode)
+        // console.log(`3、${trainId}起始站----->` + startPlatformCode, '目标站----->' + endPlatformCode)
 
         if (startPlatformCode === endPlatformCode) {
           console.warn(`${trainId}Warning 起始站和终点站一样，需要做处理`)
@@ -1549,20 +1554,17 @@ export class D3DrawLine {
         /**解决null导致的直接白屏问题 */
         const startPlatformName = startPlatformInfo ? startPlatformInfo.platformName : null
         const endPlatformName = endPlatformInfo ? endPlatformInfo.platformName : null
-        console.log(
-          `4、${trainId}站台区间移动`,
-          `员工：${userName.text},列车：${trainInfo.text}`
-          // ,
-          //   `出发地：${startPlatformName}，目的地：${endPlatformName}`,
-        )
+        // console.log(
+        //   `4、${trainId}站台区间移动`,
+        //   `员工：${userName.text},列车：${trainInfo.text}`
+        //   // ,
+        //   //   `出发地：${startPlatformName}，目的地：${endPlatformName}`,
+        // )
 
         const platformInfo = this.getPlatformInfo(train)
         if (platformInfo) {
           const { startPlatformX, startPlatformY, endPlatformX, endPlatformY } = platformInfo
-          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList)
-
-          console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList)
-
+          //   console.log(`5、${trainId}路径routeEdgeList:`, routeEdgeList)
           /** 新增加逻辑：确定合理的停车点，并裁剪edgeIds */
           const lastEdgeSegment = routeEdgeList[routeEdgeList.length - 1]
           const edgeIds = lastEdgeSegment.split(';')
@@ -1591,9 +1593,9 @@ export class D3DrawLine {
           if (parkingEdgeIndex >= 0) {
             const newEdgeIds = edgeIds.slice(0, parkingEdgeIndex)
             updatedRouteEdgeList[updatedRouteEdgeList.length - 1] = newEdgeIds.join(';')
-            console.log(`更新后的routeEdgeList为:`, updatedRouteEdgeList)
-            console.log(`新的edgeIds为:`, newEdgeIds)
-            console.log(`找到的停车点为:`, parkingPoint)
+            // console.log(`更新后的routeEdgeList为:`, updatedRouteEdgeList)
+            // console.log(`新的edgeIds为:`, newEdgeIds)
+            // console.log(`找到的停车点为:`, parkingPoint)
           } else {
             console.error(`未找到符合条件的停车点，开头的路径点数小于4，不予绘制`)
             /** 结束动画 */
@@ -1648,7 +1650,7 @@ export class D3DrawLine {
                 return
               }
               const { x1, y1, x2, y2 } = route
-              console.log(`6、${trainId}route:x1:${x1},y1:${y1},x2:${x2},y2:${y2}`)
+              //   console.log(`6、${trainId}route:x1:${x1},y1:${y1},x2:${x2},y2:${y2}`)
 
               /**存在多段路情况 */
               if (direction === 0) {
@@ -1767,9 +1769,7 @@ export class D3DrawLine {
               return
             }
           }
-
-          console.log(`7、${trainId}运行路径基点points:`, pointsList)
-
+          //   console.log(`7、${trainId}运行路径基点points:`, pointsList)
           const trainRunner: any = this.animateList.find((item: any) => {
             return (
               item.trainId === trainId &&
@@ -1827,7 +1827,7 @@ export class D3DrawLine {
               pathstr += path
             })
 
-            console.log(`8、${trainId}生成路径`, pathstr)
+            // console.log(`8、${trainId}生成路径`, pathstr)
 
             /** 编排动画 */
             const pathProperties = new svgPathProperties(pathstr)
@@ -1896,7 +1896,7 @@ export class D3DrawLine {
               })
             }
           }
-          console.log(`10、${trainId} 已运行 ${timeAlready}ms, 总时间 ${timeEstimateTime}ms`)
+          //   console.log(`10、${trainId} 已运行 ${timeAlready}ms, 总时间 ${timeEstimateTime}ms`)
         } //end of:'if(platformInfo)'
       }
 
@@ -2439,7 +2439,7 @@ export class D3DrawLine {
     // const xVal = circleDom?.getAttribute('cx') || event.offsetX;
     // const yVal = circleDom?.getAttribute('cy') || event.offsetY;
 
-    const { userCode, userName, trainNum, trainNumber, loadFactor } = JSON.parse(userInfo)
+    const { userCode, userName, trainNum, trainNumber, loadFactor, mode } = JSON.parse(userInfo)
 
     /**
      * TODO: 临时措施,若无正确司机用户名，不请求接口
@@ -2458,6 +2458,7 @@ export class D3DrawLine {
         trainNum,
         trainNumber,
         loadFactor,
+        mode,
       },
     })
     /**

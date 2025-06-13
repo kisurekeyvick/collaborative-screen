@@ -60,7 +60,7 @@ const InfoTrainList = (props: IInfoTrainListProps) => {
 
   /** 车站列表 */
   const stationList = useMemo<IDrawerStation[]>(() => {
-    console.log('lineStore.drawerStationList', lineStore.drawerStationList)
+    // console.log('lineStore.drawerStationList', lineStore.drawerStationList)
     return cloneDeep(lineStore.drawerStationList || [])
   }, [lineStore.drawerStationList])
 

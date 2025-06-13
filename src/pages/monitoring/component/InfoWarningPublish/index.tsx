@@ -74,8 +74,6 @@ const InfoWarningPublish: React.FC<Props> = (props) => {
       const { type, value } = response
       if (type === 'DutyList') {
         /** 今日当班 */
-        console.log(value, 'value')
-
         setDutyList(value)
       }
     })

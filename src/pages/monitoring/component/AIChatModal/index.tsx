@@ -91,7 +91,6 @@ const AIChatModal: FC<AIChatModalProps> = ({ open, onCancel }) => {
   })
 
   useEffect(() => {
-    console.log('messagesmessagesmessages', messages)
     setItems(
       messages.map(({ id, message, status }) => ({
         key: message.id || id,
@@ -101,9 +100,6 @@ const AIChatModal: FC<AIChatModalProps> = ({ open, onCancel }) => {
       }))
     )
   }, [messages])
-
-  console.log(items, 'items')
-
   useEffect(() => {
     if (!open) {
       setItems([])
