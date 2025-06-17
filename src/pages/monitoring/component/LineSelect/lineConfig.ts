@@ -242,7 +242,7 @@ export const getDefaultLineInfo = (permissionLine: string[] = []) => {
     console.log(lineCode, 'lineList')
 
     const { imgSrc, value } = lineList.find((item) => item.value === lineCode)!
-    console.log(imgSrc, 'imgSrc')
+    // console.log(imgSrc, 'imgSrc')
 
     return {
       imgSrc,

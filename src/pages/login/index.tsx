@@ -105,7 +105,7 @@ const LoginForm: FC = () => {
           if (res.code === 200) {
             const { rows } = res
             const lineList: string[] = rows.map((item: any) => item.lineCode)
-            console.log(lineList, 'lineList1')
+            // console.log(lineList, 'lineList1')
             /** 本地缓存权限内可以看的路线 */
             Storage.set(storageEnum.PERMISSIONLINELIST, lineList)
           }

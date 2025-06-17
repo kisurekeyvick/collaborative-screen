@@ -57,8 +57,6 @@ const InfoPublicNotice: React.FC<Props> = (props) => {
       return []
     }
   }, [lineStore.publicNoticeList])
-  console.log(noticeList, 'noticeList')
-
   return (
     <div className={styles.InfoPublicNotice}>
       <div

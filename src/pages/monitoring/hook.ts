@@ -173,7 +173,7 @@ export const loadStationRouteRelation = async () => {
     }
   })
 
-  console.log('路线关系(处理过后)', result)
+  //   console.log('路线关系(处理过后)', result)
   lineStore.setRouteEdgesJson(result)
 }
 
@@ -185,7 +185,7 @@ export const loadLineBasicData = () => {
   const lineCode = lineStore.lineCode
   Promise.all([lineApi.getLineCircle({ lineCode }), lineApi.getLineRoute({ lineCode })]).then((res) => {
     const [circleList, routeList] = res
-    console.log('加载的数据内容', res)
+    // console.log('加载的数据内容', res)
 
     const nextDrawerStationList = circleList?.data.map((item: any) => {
       return {

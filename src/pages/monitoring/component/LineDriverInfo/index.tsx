@@ -41,6 +41,8 @@ const NestedComponent: FC<IProps> = (props) => {
   return <div>嵌套子组件内容</div>
 }
 const LineDriverInfo: FC<IProps> = (props) => {
+  console.log(lineStore.showTrainDriverInfo, 'lineStore.showTrainDriverInfo')
+
   const [loading, setLoading] = useState<boolean>(false)
   const [driverInfo, setDriverInfo] = useState<any>({})
   const { payload, show } = lineStore.showTrainDriverInfo
@@ -827,6 +829,11 @@ const LineDriverInfo: FC<IProps> = (props) => {
               <div className="userInfo-item">
                 <span className="useInfo-item_label">运行状态信息</span>
                 <span className="useInfo-item_colon">：</span>
+              </div>
+              <div className="userInfo-item">
+                <span className="useInfo-item_label">车辆运行模式</span>
+                <span className="useInfo-item_colon">：</span>
+                <span className="useInfo-item_value">{payload?.mode}</span>
               </div>
             </div>
             <div className="usePhoto" style={{ minWidth: '350px' }}>
