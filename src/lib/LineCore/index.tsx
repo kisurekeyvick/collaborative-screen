@@ -25,14 +25,17 @@ import { enumTheme } from '@/pages/monitoring/component/LineSetting/config'
 export interface IDrawLine {
   svgId: string
   routeList: Array<any>
-  stationList: Array<any>
   circleList: Array<any>
-  stationNameList: Array<any>
-  stationLineList: Array<any>
   yardList: Array<any>
-  maskList: Array<any>
-  spZoneList: Array<any>
   textList: Array<any>
+  enumTheme: typeof enumTheme[keyof typeof enumTheme];
+  mode: string;
+  getStore: () => {
+    appStore: any;
+    settingStore: any;
+    lineStore: any;
+  };
+
 }
 
 export interface IOuterPayload {
@@ -142,21 +145,10 @@ export class D3DrawLine {
     this.svgRoot = d3.select(svgId)
     /** 轨道路线 */
     this.routeList = routeList
-    /** 站台 */
-    this.stationList = stationList
     /** 站台间的圆点 */
     this.circleList = circleList
-    /** 站台名称 */
-    this.stationNameList = stationNameList
-    /** 站台白线 */
-    this.stationLineList = stationLineList
     /** 车库绘制 */
     this.yardList = yardList
-    /** 路线 */
-    this.lineCode = lineCode
-
-    this.spZoneList = spZoneList
-    this.maskList = maskList
     /** 文字 */
     this.textList = textList
     // this.tspanList = tspanList;
