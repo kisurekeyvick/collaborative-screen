@@ -1,3 +1,0 @@
-"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[921],{81501:function(c,n,t){t.r(n),t.d(n,{default:function(){return o}});var i=t(62435),s=t(29905),a=t(77683),e=t(20057),r={container:"container___elsLU",resultStyle:"resultStyle___X3ZhL"},u=t(86074),l=function(){var d=(0,e.s0)();return(0,u.jsx)("div",{className:r.container,children:(0,u.jsx)(s.ZP,{status:"404",title:"\u60A8\u8BBF\u95EE\u7684\u9875\u9762\u4E0D\u5B58\u5728",className:r.resultStyle,extra:(0,u.jsx)(a.ZP,{type:"primary",onClick:function(){history.go(-1)},children:"\u8FD4\u56DE\u4E0A\u4E00\u9875"})})})},o=l}}]);
-
-//# sourceMappingURL=p__error__index.async.js.map
