@@ -830,11 +830,11 @@ const LineDriverInfo: FC<IProps> = (props) => {
                 <span className="useInfo-item_label">运行状态信息</span>
                 <span className="useInfo-item_colon">：</span>
               </div>
-              <div className="userInfo-item">
+              {/* <div className="userInfo-item">
                 <span className="useInfo-item_label">车辆运行模式</span>
                 <span className="useInfo-item_colon">：</span>
                 <span className="useInfo-item_value">{payload?.mode}</span>
-              </div>
+              </div> */}
             </div>
             <div className="usePhoto" style={{ minWidth: '350px' }}>
               <DriverRadarChart driverInfo={payload} loading={loading} show={show} />
