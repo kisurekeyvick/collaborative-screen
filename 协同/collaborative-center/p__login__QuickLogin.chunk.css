@@ -1,3 +1,0 @@
-@keyframes fadeInUp{0%{opacity:0;transform:translate3d(0,100%,0)}to{opacity:1;transform:none}}@keyframes fadeIn{0%{opacity:0}to{opacity:1}}@keyframes fadeInLeft{0%{opacity:0;transform:translate3d(-100%,0,0)}to{opacity:1;transform:none}}@keyframes fadeInRight{0%{opacity:0;transform:translate3d(100%,0,0)}to{opacity:1;transform:none}}.quickloginBox{width:100%;height:100vh;background-color:#030409;color:#fff;overflow-x:hidden;background:url(./static/bg.d5ce10de.jpg);background-size:100% 100%;display:flex;align-items:center;justify-content:center}.quickloginBox-content{display:flex;flex-direction:column}.quickloginBox-tip{margin-top:24px;font-size:30;font-weight:700;color:#f0f8ff}
-
-/*# sourceMappingURL=p__login__QuickLogin.chunk.css.map*/

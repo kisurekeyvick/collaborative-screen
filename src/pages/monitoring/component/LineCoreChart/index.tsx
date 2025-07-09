@@ -1,6 +1,7 @@
 import React, { FC, useEffect, useState, useRef } from 'react';
 import Core from '@/pages/monitoring/component/LineCoreChart/Core';
-import { EventEmitEnum } from '@/pages/monitoring/component/LineCoreChart/Core/draw';
+// import { EventEmitEnum } from '@/pages/monitoring/component/LineCoreChart/Core/draw';
+import { EventEmitEnum } from '@/lib/LineCore/index';
 import LineStation from '@/pages/monitoring/component/LineStation'
 import { observer } from 'mobx-react-lite';
 import lineStore from '@/store/lineStore';
