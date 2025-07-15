@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react';
+import React, { FC, useEffect, useState } from 'react'
 import {
   Button,
   Form,
@@ -15,39 +15,39 @@ import {
   message,
   Popover,
   Radio,
-} from 'antd';
-import type { RadioChangeEvent } from 'antd';
-import { api, lineApi } from '@/api';
-import { storageEnum, storageEnumDefaultValue } from '@/service/enum/storageEnum';
-import { Storage } from '@/utils/storage';
-import { getInitFormValue, buildLineThemeStyle } from './config';
-import type { IFormValue } from './config';
-import { SketchPicker } from 'react-color';
-import { DownOutlined } from '@ant-design/icons';
-import appStore from '@/store/appStore';
-import settingStore from '@/store/settingStore';
-import { omit, pick } from 'lodash';
-import './index.scss';
+} from 'antd'
+import type { RadioChangeEvent } from 'antd'
+import { api, lineApi } from '@/api'
+import { storageEnum, storageEnumDefaultValue } from '@/service/enum/storageEnum'
+import { Storage } from '@/utils/storage'
+import { getInitFormValue, buildLineThemeStyle } from './config'
+import type { IFormValue } from './config'
+import { SketchPicker } from 'react-color'
+import { DownOutlined } from '@ant-design/icons'
+import appStore from '@/store/appStore'
+import settingStore from '@/store/settingStore'
+import { omit, pick } from 'lodash'
+import './index.scss'
 
 interface IProps {
-  onComplete: Function;
-  onCancel: Function;
-  [key: string]: any;
+  onComplete: Function
+  onCancel: Function
+  [key: string]: any
 }
 
 const layout = {
   labelCol: { span: 8 },
   wrapperCol: { span: 16 },
-};
+}
 
 const tailLayout = {
   wrapperCol: { offset: 8, span: 16 },
-};
+}
 
 const LineSetting: FC<IProps> = (props) => {
-  const [form] = Form.useForm();
+  const [form] = Form.useForm()
   /** 表单数据 */
-  const [formValue, setFormValue] = useState<IFormValue>(getInitFormValue());
+  const [formValue, setFormValue] = useState<IFormValue>(getInitFormValue())
   /** 配置颜色 */
   // const [colorList, setColorList] = useState<ITrainColorList>(Storage.get(storageEnum.LINESVGCOLOR) || {
   //   ...defaultTrainColorList
@@ -58,24 +58,24 @@ const LineSetting: FC<IProps> = (props) => {
    * @desc 处理取消
    */
   const handleCancel = () => {
-    props.onCancel();
-  };
+    props.onCancel()
+  }
 
   const handleFormChange = (event: any, field: 'isPosition' | 'timeout') => {
     Object.assign(formValue, {
       [field]: event,
-    });
-    setFormValue({ ...formValue });
-  };
+    })
+    setFormValue({ ...formValue })
+  }
 
   /**
    * @function
    * @desc 表单完成并提价
-   * @param values 
+   * @param values
    */
   const onFinish = async (values: any) => {
     // const { isPosition, timeout, trainNumShow, trainNumType, earlywarn } = values;
-    console.log(values);
+    console.log(values)
     /** 更新列车的超时时间 */
     // if (typeof timeout != 'undefined') {
     //   api.saveLineSetting({
@@ -112,15 +112,13 @@ const LineSetting: FC<IProps> = (props) => {
     //   });
     // }
 
-    const { 
-      normalColor, stopColor, delayColor, timeout, atsSource,
-    } = values;
+    const { normalColor, stopColor, delayColor, timeout, atsSource } = values
 
     /** 更新路线主题 */
-    updateLineTheme(values);
+    updateLineTheme(values)
 
     /** 更新ats */
-    lineApi.atsSwitch({ atsSource });
+    lineApi.atsSwitch({ atsSource })
 
     /** 接口跟新 */
     api.saveLineSetting({
@@ -129,32 +127,38 @@ const LineSetting: FC<IProps> = (props) => {
         ordinaryStopTrain: stopColor,
         abnormalTrain: delayColor,
         timeout,
-        atsSource
-      }
-    });
+        atsSource,
+      },
+    })
 
     settingStore.setLineSetting({
-      customCache: pick(values, ['trainNumType', 'assistDebug', 'trainIconTrainNoColor', 
-                                'trainIconUserNameColor', 'useThemeType', 'themeColorStyle']),
-      httpCache: pick(values, ['atsSource', 'timeout', 'version', 'normalColor', 'stopColor', 'delayColor', ])
-    });
+      customCache: pick(values, [
+        'trainNumType',
+        'assistDebug',
+        'trainIconTrainNoColor',
+        'trainIconUserNameColor',
+        'useThemeType',
+        'themeColorStyle',
+      ]),
+      httpCache: pick(values, ['atsSource', 'timeout', 'version', 'normalColor', 'stopColor', 'delayColor']),
+    })
 
     /** 存储至本地 */
     // Storage.set(storageEnum.LINETRAINNUMSHOW, trainNumShow);
     // Storage.set(storageEnum.LINETRAINICONTYPE, trainNumType);
-    message.success('修改成功');
-    props.onComplete({ normalColor, stopColor, delayColor });
-  };
+    message.success('修改成功')
+    props.onComplete({ normalColor, stopColor, delayColor })
+  }
 
   /**
    * @function
    * @desc 更新路线主题
-   * @param values 
+   * @param values
    */
   const updateLineTheme = (values: any) => {
-    const { useThemeType } = values;
-    const themeStyle = buildLineThemeStyle(useThemeType);
-    appStore.setLineTheme(themeStyle);
+    const { useThemeType } = values
+    const themeStyle = buildLineThemeStyle(useThemeType)
+    appStore.setLineTheme(themeStyle)
   }
 
   /**
@@ -162,21 +166,18 @@ const LineSetting: FC<IProps> = (props) => {
    * @desc 颜色发生变化
    * @param param0
    */
-  const handleColorChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    field: string,
-  ) => {
-    const value = event.target.value;
+  const handleColorChange = (event: React.ChangeEvent<HTMLInputElement>, field: string) => {
+    const value = event.target.value
     setFormValue({
       ...formValue,
-      [field]: value
-    });
-  };
+      [field]: value,
+    })
+  }
 
   /**
    * @function
    * @desc 更新色系
-   * @param param0 
+   * @param param0
    */
   // const updateColor = ({value, field}: {value: string, field: string}) => {
   //   const otherColorFields = Object.keys(defaultTrainColorList);
@@ -197,11 +198,11 @@ const LineSetting: FC<IProps> = (props) => {
   /**
    * @function
    * @desc checkbox发生变化
-   * @param event 
+   * @param event
    */
   const handleCheckedChange = (event: any, field: string) => {
-    const value = event.target.checked;
-    form.setFieldsValue({ [field]: value });
+    const value = event.target.checked
+    form.setFieldsValue({ [field]: value })
   }
 
   /**
@@ -212,12 +213,12 @@ const LineSetting: FC<IProps> = (props) => {
    */
   const handleSketchPickerChange = (value: string, field: string) => {
     /** 更新表单 */
-    form.setFieldsValue({ [field]: value });
+    form.setFieldsValue({ [field]: value })
     setFormValue({
       ...formValue,
-      [field]: value
-    });
-  };
+      [field]: value,
+    })
+  }
 
   /**
    * @function
@@ -230,12 +231,7 @@ const LineSetting: FC<IProps> = (props) => {
     <Popover
       trigger="click"
       placement="bottom"
-      content={
-        <SketchPicker
-          color={color}
-          onChangeComplete={({ hex }) => handleSketchPickerChange(hex, field)}
-        />
-      }>
+      content={<SketchPicker color={color} onChangeComplete={({ hex }) => handleSketchPickerChange(hex, field)} />}>
       <div
         style={{
           display: 'flex',
@@ -255,7 +251,7 @@ const LineSetting: FC<IProps> = (props) => {
         <DownOutlined />
       </div>
     </Popover>
-  );
+  )
 
   /**
    * @function
@@ -298,27 +294,15 @@ const LineSetting: FC<IProps> = (props) => {
 
     /** 初始化表单 */
     form.setFieldsValue({
-      ...getInitFormValue()
-    });
-  }, []);
+      ...getInitFormValue(),
+    })
+  }, [])
 
   console.log('formValue', formValue)
 
   return (
-    <Modal 
-      title="设置" 
-      open={true} 
-      onCancel={handleCancel} 
-      footer={null}
-      width={550}
-    >
-      <Form
-        {...layout}
-        form={form}
-        className="setting-form"
-        name="setting-form"
-        onFinish={onFinish}
-      >
+    <Modal title="设置" open={true} onCancel={handleCancel} footer={null} width={550}>
+      <Form {...layout} form={form} className="setting-form" name="setting-form" onFinish={onFinish}>
         <Divider orientation="left" plain>
           基础配置
         </Divider>
@@ -327,6 +311,7 @@ const LineSetting: FC<IProps> = (props) => {
             <Radio value={'MANAGEMENT'}>管理网ATS信源</Radio>
             <Radio value={'ASSISTANT'}>辅助网ATS信源</Radio>
             <Radio value={'NONE'}>蓝牙</Radio>
+            <Radio value={'ATS3'}>数据资源池</Radio>
           </Radio.Group>
         </Form.Item>
         <Form.Item name="timeout" label="超时时间">
@@ -387,26 +372,18 @@ const LineSetting: FC<IProps> = (props) => {
         <Divider orientation="left" plain>
           辅助调试
         </Divider>
-        <Form.Item 
-          label="" 
-          name="assistDebug"
-          className='form-item_assistDebug'
-        >
+        <Form.Item label="" name="assistDebug" className="form-item_assistDebug">
           <Checkbox
             defaultChecked={formValue.assistDebug}
-            onChange={(event) => handleCheckedChange(event, 'assistDebug')}
-          >
+            onChange={(event) => handleCheckedChange(event, 'assistDebug')}>
             <span>开启辅助调试</span>
           </Checkbox>
         </Form.Item>
-        
+
         <Divider orientation="left" plain>
           主题配置
         </Divider>
-        <Form.Item 
-          label="列车用户姓名色系" 
-          name="trainIconUserNameColor"
-        >
+        <Form.Item label="列车用户姓名色系" name="trainIconUserNameColor">
           <Input
             onChange={(event) => handleColorChange(event, 'trainIconUserNameColor')}
             placeholder="请填写颜色"
@@ -414,10 +391,7 @@ const LineSetting: FC<IProps> = (props) => {
             style={{ width: '70%' }}
           />
         </Form.Item>
-        <Form.Item 
-          label="列车列车号色系" 
-          name="trainIconTrainNoColor"
-        >
+        <Form.Item label="列车列车号色系" name="trainIconTrainNoColor">
           <Input
             onChange={(event) => handleColorChange(event, 'trainIconTrainNoColor')}
             placeholder="请填写颜色"
@@ -434,16 +408,10 @@ const LineSetting: FC<IProps> = (props) => {
           </Radio.Group>
         </Form.Item> */}
 
-        <Form.Item
-          noStyle
-          shouldUpdate={(prevValues, curValues) => prevValues.useThemeType !== curValues.useThemeType }
-        >
+        <Form.Item noStyle shouldUpdate={(prevValues, curValues) => prevValues.useThemeType !== curValues.useThemeType}>
           {({ getFieldValue }) =>
             getFieldValue('useThemeType') === 'custom' && (
-              <Form.Item 
-                label="自定义色系" 
-                name="themeColorStyle"
-              >
+              <Form.Item label="自定义色系" name="themeColorStyle">
                 <Input
                   onChange={(event) => handleColorChange(event, 'themeColorStyle')}
                   placeholder="请填写颜色"
@@ -463,7 +431,7 @@ const LineSetting: FC<IProps> = (props) => {
         </Form.Item>
       </Form>
     </Modal>
-  );
-};
+  )
+}
 
-export default LineSetting;
+export default LineSetting
